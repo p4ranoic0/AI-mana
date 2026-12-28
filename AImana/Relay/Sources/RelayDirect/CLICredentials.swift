@@ -65,16 +65,12 @@ public struct CodexAuthFileTokens: AccessTokenSource {
 /// Reads Claude Code's OAuth entry from the login Keychain via /usr/bin/security.
 public enum ClaudeKeychain {
     public static func readOAuth() -> [String: Any]? {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/security")
-        process.arguments = ["find-generic-password", "-s", "Claude Code-credentials", "-w"]
-        let out = Pipe()
-        process.standardOutput = out
-        process.standardError = Pipe()
-        guard (try? process.run()) != nil else { return nil }
-        process.waitUntilExit()
-        guard process.terminationStatus == 0,
-              let json = try? JSONSerialization.jsonObject(with: out.fileHandleForReading.readDataToEndOfFile()) as? [String: Any]
+        // Bounded: a Keychain permission dialog left unanswered would otherwise hang every publish.
+        let result = BoundedProcess.run(URL(fileURLWithPath: "/usr/bin/security"),
+                                        ["find-generic-password", "-s", "Claude Code-credentials", "-w"],
+                                        timeout: 20, captureOutput: true)
+        guard result.status == 0,
+              let json = try? JSONSerialization.jsonObject(with: result.output) as? [String: Any]
         else { return nil }
         return json["claudeAiOauth"] as? [String: Any]
     }

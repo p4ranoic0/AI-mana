@@ -7,14 +7,7 @@ public protocol RelayCommandExecutor: Sendable {
 public struct SystemRelayCommandExecutor: RelayCommandExecutor {
     public init() {}
     public func run(_ executable: String, _ arguments: [String]) -> Int32 {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = arguments
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        guard (try? process.run()) != nil else { return -1 }
-        process.waitUntilExit()
-        return process.terminationStatus
+        BoundedProcess.run(URL(fileURLWithPath: executable), arguments, timeout: 60).status ?? -1
     }
 }
 
@@ -125,8 +118,13 @@ public struct RelaySetup: Sendable {
         var scheduled = false
         if !options.schedule {
             // Coming from a relay-only setup: remove its task or timer, so there is one scheduler only.
-            if previous?.schedulerInstalled == true {
-                removeScheduler()
+            if let previous, previous.schedulerInstalled {
+                guard removeScheduler(taskName: previous.taskName) else {
+                    // Still running: keep the record pointing at it, so doctor and uninstall can find it.
+                    try? JSONEncoder().encode(previous).write(to: recordFile, options: .atomic)
+                    throw SetupError.schedulerFailed(paths.platform == .windows ? "schtasks.exe /Delete"
+                                                                                : "systemctl --user disable")
+                }
                 lines.append("Previous scheduled task removed")
             }
             lines.append("No scheduled task: the AI·mana app publishes while it runs")
@@ -247,25 +245,33 @@ public struct RelaySetup: Sendable {
         return (lines, healthy)
     }
 
-    /// Removes the Windows task or the systemd timer that `setup` installed.
-    private func removeScheduler() {
+    /// Removes the Windows task (named as it was recorded) or the systemd timer that `setup` installed.
+    /// False when it is still there afterwards; one that was already gone counts as removed.
+    @discardableResult
+    private func removeScheduler(taskName: String?) -> Bool {
         switch paths.platform {
         case .windows:
-            _ = executor.run(Self.schtasksPath(environment: paths.environment),
-                             ["/Delete", "/TN", loadRecord()?.taskName ?? configuredTaskName, "/F"])
+            let schtasks = Self.schtasksPath(environment: paths.environment)
+            let name = taskName ?? configuredTaskName
+            guard executor.run(schtasks, ["/Delete", "/TN", name, "/F"]) == 0
+                    || executor.run(schtasks, ["/Query", "/TN", name]) != 0 else { return false }
             try? FileManager.default.removeItem(at: hiddenLauncher)
+            return true
         case .linux:
-            _ = executor.run("/usr/bin/systemctl", ["--user", "disable", "--now", "aimana-relay.timer"])
+            // Checked before the unit files go: afterwards systemctl reports any timer as gone.
+            let gone = executor.run("/usr/bin/systemctl", ["--user", "disable", "--now", "aimana-relay.timer"]) == 0
+                || !FileManager.default.fileExists(atPath: timerFile.path)
             try? FileManager.default.removeItem(at: timerFile)
             try? FileManager.default.removeItem(at: serviceFile)
             _ = executor.run("/usr/bin/systemctl", ["--user", "daemon-reload"])
-        case .macOS: break
+            return gone
+        case .macOS: return true
         }
     }
 
     public func uninstall() throws -> [String] {
         var lines: [String] = []
-        removeScheduler()
+        removeScheduler(taskName: loadRecord()?.taskName)
         switch paths.platform {
         case .windows: lines.append("Windows scheduled task removed")
         case .linux: lines.append("systemd user timer removed")

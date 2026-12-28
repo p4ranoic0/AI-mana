@@ -747,37 +747,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AUFGEBRAUCHT"
+            "value": "Aufgebraucht"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DEPLETED"
+            "value": "Depleted"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "AGOTADO"
+            "value": "Agotado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ÉPUISÉ"
+            "value": "Épuisé"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "ESAURITO"
+            "value": "Esaurito"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "ESGOTADO"
+            "value": "Esgotado"
           }
         }
       }

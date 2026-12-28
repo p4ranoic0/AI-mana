@@ -304,7 +304,7 @@ public enum CodexOAuth {
 /// Supplies the device's own ChatGPT access token and workspace id, renewing the token shortly before it expires.
 /// The rotating refresh token is persisted before the new access token is handed out; concurrent callers, in this
 /// process or in the widget, share a single renewal (see `SessionKeeper`).
-public final class PhoneCodexTokens: AccessTokenSource, @unchecked Sendable {
+public final class PhoneCodexTokens: AccessTokenSource {
     public static let storeKey = "codex.phone.session"
     static let renewSkew: TimeInterval = 300   // the CLI renews within 5 minutes of expiry
 

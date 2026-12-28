@@ -153,6 +153,10 @@ private final class SerialLock: ProcessLock, @unchecked Sendable {
 private actor Events {
     private(set) var log: [String] = []
     func add(_ event: String) { log.append(event) }
+    /// Waits for `event` instead of guessing how long it takes to happen (slow CI machines broke fixed sleeps).
+    func waitFor(_ event: String) async {
+        for _ in 0..<500 where !log.contains(event) { try? await Task.sleep(for: .milliseconds(10)) }
+    }
 }
 
 @Suite struct SessionKeeperOwnershipTests {
@@ -190,7 +194,7 @@ private actor Events {
         let keeper = keeper(store: store, events: events)
         try await keeper.save(ClaudeSession(accessToken: "OLD-A", refreshToken: "OLD-R", expiresAt: now.addingTimeInterval(-5)))
         async let renewed = keeper.current()
-        try await Task.sleep(for: .milliseconds(50))
+        await events.waitFor("renew-start")
         try await keeper.save(ClaudeSession(accessToken: "NEW-A", refreshToken: "NEW-R", expiresAt: now.addingTimeInterval(3600)))
         await events.add("saved")
         _ = try await renewed
@@ -204,7 +208,7 @@ private actor Events {
         let keeper = keeper(store: store, events: events)
         try await keeper.save(ClaudeSession(accessToken: "OLD-A", refreshToken: "OLD-R", expiresAt: now.addingTimeInterval(-5)))
         async let renewed = keeper.current()
-        try await Task.sleep(for: .milliseconds(50))
+        await events.waitFor("renew-start")
         try await keeper.delete()
         await events.add("deleted")
         _ = try? await renewed

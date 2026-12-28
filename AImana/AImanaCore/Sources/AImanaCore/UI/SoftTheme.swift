@@ -4,29 +4,23 @@ import SwiftUI
 public enum SoftTheme {
     public static let cream = Color(red: 251 / 255, green: 246 / 255, blue: 238 / 255)
     public static let ink = Color(red: 14 / 255, green: 15 / 255, blue: 19 / 255)
-    public static let peach = Color(red: 246 / 255, green: 201 / 255, blue: 168 / 255)
-    public static let pink = Color(red: 245 / 255, green: 184 / 255, blue: 219 / 255)
-    public static let blue = Color(red: 182 / 255, green: 202 / 255, blue: 235 / 255)
-    public static let olive = Color(red: 154 / 255, green: 171 / 255, blue: 99 / 255)
-    public static let yellow = Color(red: 245 / 255, green: 216 / 255, blue: 103 / 255)
-    /// Balance-only API providers: quiet tones that stay apart from the five lane colours above.
-    public static let lavender = Color(red: 196 / 255, green: 186 / 255, blue: 240 / 255)
-    public static let mint = Color(red: 160 / 255, green: 216 / 255, blue: 196 / 255)
-    public static let slate = Color(red: 176 / 255, green: 184 / 255, blue: 196 / 255)
-    /// GitHub Copilot: a soft sage, apart from Codex's olive and Moonshot's mint.
-    public static let sage = Color(red: 196 / 255, green: 214 / 255, blue: 172 / 255)
-    public static let cardRadius: CGFloat = 28
-    public static let innerRadius: CGFloat = 16
+    /// AI·mana's own neutral for general chrome (settings rows, tab bar, hero): never an AI's brand colour.
+    public static let chrome = Color(light: RGB(hex: 0xB9B4AC), dark: RGB(hex: 0x8E8A84))
+    /// Controls and links: ink on light, cream on dark.
+    public static let neutralAccent = Color(light: BrandPalette.ink, dark: BrandPalette.cream)
+    public static let cardRadius: CGFloat = 22
+    public static let innerRadius: CGFloat = 12
     public static let cardPadding: CGFloat = 20
 
     /// Text contrast stays readable on cream while progress fills keep their vivid severity tint.
     public static func statusTextColor(_ severity: UsageSeverity, scheme: ColorScheme) -> Color {
-        if scheme == .dark { return severity.tint }
-        return switch severity {
-        case .normal: Color(red: 0.05, green: 0.40, blue: 0.18)
-        case .warning: Color(red: 0.53, green: 0.27, blue: 0.02)
-        case .critical: Color(red: 0.65, green: 0.08, blue: 0.12)
-        }
+        let c = StatusPalette.ink(severity, dark: scheme == .dark)
+        return Color(red: c.r, green: c.g, blue: c.b)
+    }
+
+    /// The one background for grouped rows (Settings, chips that need a neutral base).
+    public static func rowFill(_ scheme: ColorScheme) -> Color {
+        chrome.opacity(scheme == .dark ? 0.12 : 0.18)
     }
 
     public enum Space {
@@ -39,22 +33,24 @@ public enum SoftTheme {
     }
 
     public enum TextStyle {
-        case hero, title, headline, body, caption
+        case hero, metric, title, headline, body, callout, caption
 
         fileprivate var size: CGFloat {
             switch self {
             case .hero: 56
+            case .metric: 32
             case .title: 28
             case .headline: 20
-            case .body: 15
+            case .body: 16
+            case .callout: 14
             case .caption: 13
             }
         }
 
         fileprivate var weight: Font.Weight {
             switch self {
-            case .hero, .title: .bold
-            case .headline: .semibold
+            case .hero, .metric, .title: .bold
+            case .headline, .callout: .semibold
             case .body, .caption: .regular
             }
         }
@@ -69,37 +65,38 @@ public enum SoftTheme {
     }
 
     public static func laneTint(providerID: String, kind: UsageWindow.Kind) -> Color {
-        if let index = extraProviderIndex(providerID) {
-            if index == 0 { return slate }
-            switch kind {
-            case .session, .modelSession: return mint
-            default: return blue
-            }
-        }
-        return switch (providerID, kind) {
-        case ("claude", .session): peach
-        case ("claude", .weekly): pink
-        case ("codex", .session): blue
-        case ("codex", .weekly): olive
-        case ("openrouter", .spendLimit): yellow
-        case ("openrouter", .freeRequests): pink
-        case ("copilot", .spendLimit): sage
-        default: yellow
-        }
+        brand(providerID, shade: BrandShade.for(kind))
     }
 
-    public static func providerTint(_ providerID: String) -> Color {
-        if let index = extraProviderIndex(providerID) { return index == 0 ? slate : mint }
-        return switch providerID {
-        case "claude": peach
-        case "codex": blue
-        case "openrouter": yellow
-        case "deepseek": lavender
-        case "moonshot": mint
-        case "xai": slate
-        case "copilot": sage
-        default: olive
-        }
+    /// The AI's brand colour: the same in every surface, adapted to light and dark appearance.
+    public static func providerTint(_ providerID: String) -> Color { brand(providerID, shade: .full) }
+
+    /// A filled lane capsule in the brand tone, adjusted so `laneCapsuleText` reads on it at 4.5:1.
+    public static func laneCapsule(providerID: String, kind: UsageWindow.Kind) -> Color {
+        let index = extraProviderIndex(providerID), shade = BrandShade.for(kind)
+        return Color(light: BrandPalette.capsuleFill(providerID, extraIndex: index, shade: shade, dark: false),
+                     dark: BrandPalette.capsuleFill(providerID, extraIndex: index, shade: shade, dark: true))
+    }
+
+    /// Ink or cream, whichever reads on `laneCapsule`.
+    public static func laneCapsuleText(providerID: String, kind: UsageWindow.Kind) -> Color {
+        let index = extraProviderIndex(providerID), shade = BrandShade.for(kind)
+        return Color(
+            light: BrandPalette.onColor(BrandPalette.capsuleFill(providerID, extraIndex: index, shade: shade, dark: false)),
+            dark: BrandPalette.onColor(BrandPalette.capsuleFill(providerID, extraIndex: index, shade: shade, dark: true)))
+    }
+
+    /// Brand-coloured text that reads at 4.5:1 on the provider's card.
+    public static func brandText(_ providerID: String) -> Color {
+        let index = extraProviderIndex(providerID)
+        return Color(light: BrandPalette.text(providerID, extraIndex: index, dark: false),
+                     dark: BrandPalette.text(providerID, extraIndex: index, dark: true))
+    }
+
+    private static func brand(_ providerID: String, shade: BrandShade) -> Color {
+        let index = extraProviderIndex(providerID)
+        return Color(light: BrandPalette.color(providerID, extraIndex: index, shade: shade, dark: false),
+                     dark: BrandPalette.color(providerID, extraIndex: index, shade: shade, dark: true))
     }
 
     public static func providerSymbol(_ providerID: String) -> String {
@@ -124,6 +121,27 @@ public enum SoftTheme {
         case .spendLimit: "dollarsign.circle"
         case .freeRequests: "gift"
         }
+    }
+}
+
+public extension Color {
+    /// A colour that follows the system appearance. watchOS is always dark.
+    init(light: RGB, dark: RGB) {
+        #if os(watchOS)
+        self.init(red: dark.r, green: dark.g, blue: dark.b)
+        #elseif canImport(UIKit)
+        self.init(uiColor: UIColor { traits in
+            let c = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: c.r, green: c.g, blue: c.b, alpha: 1)
+        })
+        #elseif canImport(AppKit)
+        self.init(nsColor: NSColor(name: nil) { appearance in
+            let c = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+            return NSColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: 1)
+        })
+        #else
+        self.init(red: light.r, green: light.g, blue: light.b)
+        #endif
     }
 }
 

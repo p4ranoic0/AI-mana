@@ -25,7 +25,7 @@ extension RelaySource {
         switch self {
         case .statusline: AppStrings.text("From Claude Code on your computer")
         case .logs: AppStrings.text("From Codex logs on your computer")
-        case .endpoint: ""
+        case .endpoint: AppStrings.text("From the usage endpoint via your computer")
         }
     }
 }

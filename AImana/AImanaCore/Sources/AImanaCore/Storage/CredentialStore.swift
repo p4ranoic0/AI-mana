@@ -7,6 +7,7 @@ public protocol CredentialStore: Sendable {
     func delete(_ key: String) throws
 }
 
+// `lock` guards `values`.
 public final class InMemoryCredentialStore: CredentialStore, @unchecked Sendable {
     private var values: [String: String] = [:]
     private let lock = NSLock()

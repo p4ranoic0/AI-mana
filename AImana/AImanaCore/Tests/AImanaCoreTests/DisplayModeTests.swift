@@ -53,4 +53,11 @@ import Testing
         #expect(UsageSeverity(remainingPercent: 9) == .critical)
         #expect(UsageSeverity(remainingPercent: 0) == .critical)
     }
+
+    /// Rings and bars keep the brand colour, so low quota needs a glyph where there is no room for text.
+    @Test func riskSymbolOnlyWhenQuotaIsLow() {
+        #expect(UsageSeverity.normal.riskSymbol == nil)
+        #expect(UsageSeverity.warning.riskSymbol == "exclamationmark.triangle.fill")
+        #expect(UsageSeverity.critical.riskSymbol == "exclamationmark.octagon.fill")
+    }
 }

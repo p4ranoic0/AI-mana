@@ -36,8 +36,12 @@ public struct CoordinatedFileSource: RelayDataSource {
         if values.ubiquitousItemDownloadingStatus == .current { return }
         try? FileManager.default.startDownloadingUbiquitousItem(at: url)
         let deadline = Date().addingTimeInterval(timeout)
+        var polled = url
         while Date() < deadline {
-            let status = try? url.resourceValues(forKeys: keys).ubiquitousItemDownloadingStatus
+            // A URL caches its resource values until the run loop turns, which never happens on this thread: without
+            // this the loop never saw the download finish, waited out the timeout and read the old local copy.
+            polled.removeAllCachedResourceValues()
+            let status = try? polled.resourceValues(forKeys: keys).ubiquitousItemDownloadingStatus
             if status == .current { return }
             Thread.sleep(forTimeInterval: 0.25)
         }

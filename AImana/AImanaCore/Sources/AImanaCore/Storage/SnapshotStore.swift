@@ -2,6 +2,7 @@ import Foundation
 
 /// Persists the last known `UsageInfo` list as JSON. In the app this file lives in the
 /// App Group container so the widget can read it without credentials or network.
+// `lock` serializes file reads and writes; `fileURL` is immutable.
 public final class SnapshotStore: @unchecked Sendable {
     private let fileURL: URL
     private let lock = NSLock()

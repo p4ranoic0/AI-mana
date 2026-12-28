@@ -4,6 +4,7 @@ import RelayKit
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(\.colorScheme) private var scheme
     @Bindable var controller: RelayController
     @State private var showRemovalCommand = false
 
@@ -22,12 +23,12 @@ struct SettingsView: View {
                             .textSelection(.enabled)
                             .multilineTextAlignment(.trailing)
                         if controller.isRedirected {
-                            Text("Debug output (launch argument): iCloud Drive is not touched.").font(.caption).foregroundStyle(.orange)
+                            Text("Debug output (launch argument): iCloud Drive is not touched.").font(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                         } else if controller.iCloudDriveAvailable {
                             Text("iCloud Drive is available.").font(.caption).foregroundStyle(.secondary)
                         } else {
                             Text("iCloud Drive was not found. Turn it on in System Settings › Apple Account › iCloud.")
-                                .font(.caption).foregroundStyle(.red)
+                                .font(.caption).foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme))
                         }
                     }
                 }
@@ -60,7 +61,7 @@ struct SettingsView: View {
                     Button("Check again") { controller.refreshStatus() }
                 }
                 if let message = controller.statuslineMessage {
-                    Text(message).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                    Text(message).font(.caption).foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme)).fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -102,6 +103,7 @@ struct SettingsView: View {
 
 /// Alerts sent by this Mac right after each publish. Same alert types as the iPhone, configured separately.
 private struct NotificationSettingsSection: View {
+    @Environment(\.colorScheme) private var scheme
     let notifier: MacNotifier
     let optionalProviders: [String]
 
@@ -113,7 +115,7 @@ private struct NotificationSettingsSection: View {
             if notifier.authorization == .denied {
                 HStack {
                     Text("Notifications are turned off for AImana in System Settings.")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                     Spacer()
                     Button("Open System Settings") { MacNotifier.openSystemSettings() }.controlSize(.small)
                 }

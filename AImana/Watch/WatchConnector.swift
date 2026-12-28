@@ -42,6 +42,7 @@ final class WatchState {
 
 /// Receives payloads from the iPhone, saves them for the app and the complications, and reloads the complications.
 /// Never touches the network.
+// Only an immutable `store` (lock-protected); WCSession is thread-safe.
 final class WatchConnector: NSObject, WCSessionDelegate, @unchecked Sendable {
     static let shared = WatchConnector()
     private let store = WatchPayloadStore.shared()

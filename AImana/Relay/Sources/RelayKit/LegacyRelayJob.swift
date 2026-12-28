@@ -17,14 +17,8 @@ public enum LegacyRelayJob {
 
     /// `launchctl print` is read-only; exit status 0 means the job is loaded in this login session.
     public static func isLoaded() -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
-        process.arguments = ["print", "gui/\(getuid())/\(label)"]
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        guard (try? process.run()) != nil else { return false }
-        process.waitUntilExit()
-        return process.terminationStatus == 0
+        BoundedProcess.run(URL(fileURLWithPath: "/bin/launchctl"), ["print", "gui/\(getuid())/\(label)"],
+                           timeout: 5).status == 0
     }
 
     /// The exact commands the user can run to stop and delete the old job.

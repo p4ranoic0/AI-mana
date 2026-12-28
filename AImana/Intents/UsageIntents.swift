@@ -108,6 +108,7 @@ enum IntentDeadline {
         }
     }
 
+    // `lock` guards `claimed`.
     private final class Once: @unchecked Sendable {
         private let lock = NSLock()
         private var claimed = false

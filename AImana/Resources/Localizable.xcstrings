@@ -983,47 +983,6 @@
         }
       }
     },
-    "Accent color": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Akzentfarbe"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accent color"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Color de acento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couleur d'accent"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colore accento"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cor de destaque"
-          }
-        }
-      }
-    },
     "Actual": {
       "extractionState": "stale",
       "localizations": {
@@ -2159,42 +2118,42 @@
         }
       }
     },
-    "Colour and low-quota warnings always follow what remains.": {
+    "Each AI keeps its brand colour. Low quota is flagged with a label, not a colour change.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Farben und Warnungen richten sich immer nach dem Restkontingent."
+            "value": "Jede KI behält ihre Markenfarbe. Niedriges Kontingent wird mit einem Hinweis markiert, nicht durch einen Farbwechsel."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colour and low-quota warnings always follow what remains."
+            "value": "Each AI keeps its brand colour. Low quota is flagged with a label, not a colour change."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los avisos de color y cuota baja siempre dependen de lo que queda."
+            "value": "Cada IA mantiene el color de su marca. La cuota baja se indica con una etiqueta, no con un cambio de color."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les couleurs et alertes de quota faible dépendent toujours du reste."
+            "value": "Chaque IA garde la couleur de sa marque. Un quota faible est signalé par une étiquette, pas par un changement de couleur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colori e avvisi di quota bassa dipendono sempre dal residuo."
+            "value": "Ogni IA mantiene il colore del proprio marchio. La quota bassa è segnalata da un'etichetta, non da un cambio di colore."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "As cores e os avisos de cota baixa sempre seguem o restante."
+            "value": "Cada IA mantém a cor da sua marca. Cota baixa é indicada por um rótulo, não por uma mudança de cor."
           }
         }
       }
@@ -2277,46 +2236,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conecte o arquivo do relay em Ajustes ou atualize para carregar suas cotas."
-          }
-        }
-      }
-    },
-    "Connect the relay to see cost estimates.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbinde das Relay, um Kostenschätzungen zu sehen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect the relay to see cost estimates."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conecta el relay para ver estimaciones de costo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connectez le relais pour voir les estimations de coût."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collega il relay per vedere le stime dei costi."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conecte o relay para ver estimativas de custo."
           }
         }
       }
@@ -3139,46 +3058,6 @@
         }
       }
     },
-    "Daily estimate · 30 days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tagesschätzung · 30 Tage"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Daily estimate · 30 days"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimación diaria · 30 días"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimation quotidienne · 30 jours"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stima giornaliera · 30 giorni"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimativa diária · 30 dias"
-          }
-        }
-      }
-    },
     "Daily summary": {
       "extractionState": "stale",
       "localizations": {
@@ -3302,43 +3181,163 @@
         }
       }
     },
+    "Daily estimate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagesschätzung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily estimate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimación diaria"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimation quotidienne"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stima giornaliera"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimativa diária"
+          }
+        }
+      }
+    },
+    "Top models": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top-Modelle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top models"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelos principales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèles principaux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelli principali"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Principais modelos"
+          }
+        }
+      }
+    },
+    "Costs appear when your computer publishes its logs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosten erscheinen, sobald dein Computer seine Protokolle veröffentlicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costs appear when your computer publishes its logs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los costos aparecen cuando tu computadora publica sus registros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les coûts apparaissent quand ton ordinateur publie ses journaux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I costi compaiono quando il tuo computer pubblica i suoi registri"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os custos aparecem quando seu computador publica os registros"
+          }
+        }
+      }
+    },
     "DEPLETED": {
       "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AUFGEBRAUCHT"
+            "value": "Aufgebraucht"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DEPLETED"
+            "value": "Depleted"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "AGOTADO"
+            "value": "Agotado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ÉPUISÉ"
+            "value": "Épuisé"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "ESAURITO"
+            "value": "Esaurito"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "ESGOTADO"
+            "value": "Esgotado"
           }
         }
       }
@@ -4072,6 +4071,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dos registros do Codex no seu computador"
+          }
+        }
+      }
+    },
+    "From the usage endpoint via your computer": {
+      "extractionState": "stale",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Nutzungsdienst über deinen Computer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the usage endpoint via your computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde el servicio de uso, a través de tu computadora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis le service d’utilisation, via votre ordinateur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dal servizio di utilizzo tramite il tuo computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do serviço de uso, por meio do seu computador"
           }
         }
       }
@@ -7177,6 +7217,46 @@
         }
       }
     },
+    "Retry": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentar de novo"
+          }
+        }
+      }
+    },
     "Save key": {
       "extractionState": "stale",
       "localizations": {
@@ -7950,46 +8030,6 @@
         }
       }
     },
-    "Solid: recorded · dotted: even pace · dashed: projection": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Durchgezogen: erfasst · Punkte: gleichmäßig · Striche: Prognose"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid: recorded · dotted: even pace · dashed: projection"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continua: registrado · puntos: ritmo uniforme · guiones: proyección"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plein : relevé · pointillé : rythme régulier · tirets : projection"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continua: rilevato · puntini: ritmo uniforme · tratteggio: proiezione"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contínua: registrado · pontos: ritmo uniforme · traços: projeção"
-          }
-        }
-      }
-    },
     "Spend about this much per day and you reach 100% right as the limit resets.": {
       "localizations": {
         "de": {
@@ -8393,87 +8433,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoje"
-          }
-        }
-      }
-    },
-    "Today %@ · 30d %@ est.": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heute %@ · 30 T %@ gesch."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today %@ · 30d %@ est."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoy %@ · 30 d %@ est."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aujourd'hui %@ · 30 j %@ est."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oggi %@ · 30 g %@ stima"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoje %@ · 30 d %@ est."
-          }
-        }
-      }
-    },
-    "Top models · 30 days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Top-Modelle · 30 Tage"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Top models · 30 days"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelos principales · 30 días"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Principaux modèles · 30 jours"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelli principali · 30 giorni"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Principais modelos · 30 dias"
           }
         }
       }

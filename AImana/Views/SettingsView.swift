@@ -8,7 +8,6 @@ struct SettingsView: View {
     @Binding var mode: DisplayMode
     @Binding var style: DisplayStyle
     @Binding var theme: AppearanceTheme
-    @Binding var accent: AppearanceAccent
     let onChanged: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -23,6 +22,9 @@ struct SettingsView: View {
     @State private var showNotifications = ProcessInfo.processInfo.arguments.contains("-open-notifications")
     /// Debug aid for screenshots: `-open-more-providers` (or `-open-api-key <id>`) opens More providers directly.
     @State private var showMoreProviders = false
+    /// The direct-access notice a sign-in section asked for, and the one the user accepted.
+    @State private var directAccessRequest: DirectAccessRequest?
+    @State private var acceptedRequest: DirectAccessRequest?
 
     var body: some View {
         NavigationStack {
@@ -40,25 +42,15 @@ struct SettingsView: View {
                 } header: {
                     Text("Display")
                 } footer: {
-                    Text("Colour and low-quota warnings always follow what remains.")
+                    Text("Each AI keeps its brand colour. Low quota is flagged with a label, not a colour change.")
                 }
-                .listRowBackground(SoftTheme.peach.opacity(scheme == .dark ? 0.13 : 0.20))
+                .listRowBackground(SoftTheme.rowFill(scheme))
                 Section("Appearance") {
                     Picker("Theme", selection: $theme) {
                         ForEach(AppearanceTheme.allCases) { Text($0.title).tag($0) }
                     }
-                    Picker("Accent color", selection: $accent) {
-                        ForEach(AppearanceAccent.allCases) { option in
-                            Label {
-                                Text(option.title)
-                            } icon: {
-                                Image(systemName: "circle.fill").foregroundStyle(option.color)
-                            }
-                            .tag(option)
-                        }
-                    }
                 }
-                .listRowBackground(SoftTheme.pink.opacity(scheme == .dark ? 0.12 : 0.17))
+                .listRowBackground(SoftTheme.rowFill(scheme))
                 Section {
                     NavigationLink {
                         NotificationSettingsView()
@@ -66,7 +58,7 @@ struct SettingsView: View {
                         Label("Notifications", systemImage: "bell.badge")
                     }
                 }
-                .listRowBackground(SoftTheme.yellow.opacity(scheme == .dark ? 0.10 : 0.18))
+                .listRowBackground(SoftTheme.rowFill(scheme))
                 Section("Live Activities") {
                     Toggle("Live Activity during active sessions", isOn: $liveActivitiesEnabled)
                         .onChange(of: liveActivitiesEnabled) { _, value in
@@ -74,7 +66,7 @@ struct SettingsView: View {
                             onChanged()
                         }
                 }
-                .listRowBackground(SoftTheme.olive.opacity(scheme == .dark ? 0.10 : 0.18))
+                .listRowBackground(SoftTheme.rowFill(scheme))
                 Section {
                     Picker("Refresh interval", selection: $refreshInterval) {
                         ForEach(RefreshInterval.allCases) { Text($0.title).tag($0) }
@@ -88,20 +80,20 @@ struct SettingsView: View {
                         Text("Widgets show what your computer published the last time AImana ran, with how old it is. iOS decides when AImana can refresh in the background.")
                     }
                 }
-                .listRowBackground(SoftTheme.olive.opacity(scheme == .dark ? 0.14 : 0.18))
+                .listRowBackground(SoftTheme.rowFill(scheme))
                 .onChange(of: refreshInterval) { _, interval in
                     RefreshPreferences.setInterval(interval)
                     RefreshService.schedule()
                     RefreshService.reloadWidgets()   // their next reload follows the new interval
                 }
-                ClaudeSignInSection(onChanged: onChanged)
-                CodexSignInSection(onChanged: onChanged)
+                ClaudeSignInSection(onChanged: onChanged) { directAccessRequest = $0 }
+                CodexSignInSection(onChanged: onChanged) { directAccessRequest = $0 }
                 Section {
                     MoreProvidersLink(onChanged: onChanged)
                 } footer: {
                     Text("GitHub Copilot, OpenRouter, DeepSeek, Moonshot (Kimi) and xAI, with your own API key.")
                 }
-                .listRowBackground(SoftTheme.yellow.opacity(scheme == .dark ? 0.10 : 0.18))
+                .listRowBackground(SoftTheme.rowFill(scheme))
                 Section {
                     if let connectedFile {
                         Text(connectedFile)
@@ -121,27 +113,32 @@ struct SettingsView: View {
                         Button("Choose relay file…") { showPicker = true }
                     }
                     if let errorMessage {
-                        Text(errorMessage).foregroundStyle(.red)
+                        Text(errorMessage).foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme))
                     }
                 } header: {
                     Text("Your computer")
                 } footer: {
                     Text("AImana for Mac, or usage-relay on Windows and Linux, publishes usage-relay.json to a synced folder (iCloud Drive or OneDrive). Choose that file once.")
                 }
-                .listRowBackground(SoftTheme.blue.opacity(scheme == .dark ? 0.12 : 0.20))
+                .listRowBackground(SoftTheme.rowFill(scheme))
                 .id("relay")
             }
             // Outside the Form: SwiftUI ignores navigation destinations declared inside lazy containers.
             .navigationDestination(isPresented: $showMoreProviders) { MoreProvidersView(onChanged: onChanged) }
             .navigationDestination(isPresented: $showNotifications) { NotificationSettingsView() }
-            .onAppear {
+            // Debug launch arguments only (UI tests, screenshots). `.task` runs once the list is in the hierarchy; the
+            // yield lets the first layout pass finish so the navigation destination and the scroll target exist.
+            .task {
                 let launchArgs = ProcessInfo.processInfo.arguments
+                guard launchArgs.contains("-open-more-providers") || launchArgs.contains("-open-api-key")
+                        || launchArgs.contains("-settings-scroll-relay") else { return }
+                await Task.yield()
                 if launchArgs.contains("-open-more-providers") || launchArgs.contains("-open-api-key") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showMoreProviders = true }
+                    showMoreProviders = true
                 }
                 // Debug aid for screenshots: `-settings-scroll-relay` jumps to the relay section.
-                if ProcessInfo.processInfo.arguments.contains("-settings-scroll-relay") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("relay", anchor: .top) }
+                if launchArgs.contains("-settings-scroll-relay") {
+                    proxy.scrollTo("relay", anchor: .top)
                 }
             }
             }
@@ -153,6 +150,13 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            // Outside the Form, like the navigation destinations: a sheet declared in its rows closes by itself.
+            .sheet(item: $directAccessRequest, onDismiss: {
+                acceptedRequest?.onAccept()
+                acceptedRequest = nil
+            }) { request in
+                DirectAccessNoticeSheet(provider: request.provider) { acceptedRequest = request }
+            }
             .fileImporter(isPresented: $showPicker, allowedContentTypes: [.json]) { result in
                 switch result {
                 case .success(let url):

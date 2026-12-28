@@ -1,0 +1,13 @@
+# Weekly update PRs, grouped so each ecosystem opens at most one PR. Swift has no third-party packages.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: gradle
+    directory: /Android
+    schedule: { interval: weekly }
+    groups:
+      gradle: { patterns: ["*"] }

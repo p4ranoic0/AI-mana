@@ -125,6 +125,34 @@ import Testing
         #expect(kinds(replay.sent) == [[]])
     }
 
+    /// Relay data shown because direct access failed: fresh, so it alerts like a normal reading.
+    private func fallback(_ state: ProviderState, directError: UsageProviderError = .unauthenticated) -> ProviderState {
+        ProviderState(providerID: state.providerID, displayName: state.displayName, usage: state.usage,
+                      error: directError, isFallback: true)
+    }
+
+    @Test func fallbackReadingCrossesThresholds() {
+        let prefs = NotificationPreferences(isEnabled: true, paceAlerts: false)
+        let result = run([reading(70), fallback(reading(85, at: 10), directError: .rateLimited(until: nil)),
+                          fallback(reading(96, at: 20))], prefs: prefs)
+        #expect(kinds(result.sent) == [[], [.threshold(80)], [.threshold(95)]])
+    }
+
+    @Test func repeatedFallbackReadingDoesNotRepeatTheAlert() {
+        let prefs = NotificationPreferences(isEnabled: true, paceAlerts: false)
+        let result = run([reading(70), fallback(reading(85, at: 10)), fallback(reading(85, at: 10)),
+                          reading(86, at: 20)], prefs: prefs)
+        #expect(kinds(result.sent) == [[], [.threshold(80)], [], []])
+    }
+
+    @Test func fallbackReadingPastItsResetNeverAlerts() {
+        let prefs = NotificationPreferences(isEnabled: true, paceAlerts: false)
+        let base = run([reading(70)], prefs: prefs).last.state
+        let outdated = run([fallback(reading(99, at: 300, reset: 4.5))], prefs: prefs, state: base)
+        #expect(kinds(outdated.sent) == [[]])
+        #expect(outdated.last.state == base)
+    }
+
     @Test func recoveryIsScheduledForTheResetOfAnArmedWindow() throws {
         let prefs = NotificationPreferences(isEnabled: true, paceAlerts: false)
         let result = run([reading(70), reading(96, at: 10)], prefs: prefs)

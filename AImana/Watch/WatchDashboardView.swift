@@ -4,6 +4,7 @@ import SwiftUI
 /// The watch's one screen: per provider, session and weekly rings, the session pace, resets and how old the
 /// reading is. Everything comes from the iPhone; nothing here fetches.
 struct WatchDashboardView: View {
+    @Environment(\.colorScheme) private var scheme
     let state: WatchState
 
     var body: some View {
@@ -66,7 +67,7 @@ struct WatchDashboardView: View {
                     Image(systemName: stale ? "clock.badge.exclamationmark" : "clock")
                 }
                 .font(.caption2)
-                .foregroundStyle(stale ? AnyShapeStyle(Color.orange) : AnyShapeStyle(.secondary))
+                .foregroundStyle(stale ? AnyShapeStyle(SoftTheme.statusTextColor(.warning, scheme: scheme)) : AnyShapeStyle(.secondary))
             }
         }
         .accessibilityElement(children: .combine)
@@ -106,6 +107,7 @@ struct WatchDashboardView: View {
 }
 
 private struct ProviderCard: View {
+    @Environment(\.colorScheme) private var scheme
     let provider: WatchPayload.Provider
     let mode: DisplayMode
     let now: Date
@@ -135,11 +137,11 @@ private struct ProviderCard: View {
                 Label(issue == .signIn ? WatchStrings.signInLocation : WatchStrings.text("Showing the last reading"),
                       systemImage: issue == .signIn ? "person.crop.circle.badge.exclamationmark" : "clock")
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
             } else if let updated = provider.updatedAt, now.timeIntervalSince(updated) > WatchFreshness.staleAfter {
                 Label(WatchStrings.updated(updated, now: now), systemImage: "clock.badge.exclamationmark")
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
             }
         }
         .padding(SoftTheme.Space.md)
@@ -157,9 +159,9 @@ private struct ProviderCard: View {
     @ViewBuilder private var rings: some View {
         if let session = provider.session, let weekly = provider.weekly {
             UsageConcentricRings(session: session, weekly: weekly, mode: mode, size: 62,
-                                 sessionPace: sessionPace)
+                                 sessionPace: sessionPace, providerID: provider.id)
         } else if let primary = provider.primary {
-            UsageRing(window: primary, mode: mode, size: 62)
+            UsageRing(window: primary, mode: mode, size: 62, providerID: provider.id)
         }
     }
 }
@@ -254,7 +256,7 @@ private struct CornerPreview: View {
                 Text(content.resetCountdown ?? "")
             }
             .gaugeStyle(.accessoryLinear)
-            .tint(content.severity?.tint ?? .gray)
+            .tint(content.tint)
             .font(.caption2)
         }
         .frame(width: 110)

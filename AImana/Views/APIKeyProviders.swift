@@ -130,7 +130,7 @@ struct MoreProvidersView: View {
             } footer: {
                 Text("Each provider appears on the dashboard once its key is saved. AI·mana reads only usage and balances through each provider's official API.")
             }
-            .listRowBackground(SoftTheme.yellow.opacity(scheme == .dark ? 0.10 : 0.18))
+            .listRowBackground(SoftTheme.rowFill(scheme))
         }
         .navigationDestination(item: $opened) { id in
             if let provider = APIKeyProvider.all.first(where: { $0.id == id }) {
@@ -183,6 +183,7 @@ struct APIKeyProviderView: View {
 }
 
 struct APIKeySection: View {
+    @Environment(\.colorScheme) private var scheme
     let provider: APIKeyProvider
     let onChanged: () -> Void
     @State private var savedKey: String?
@@ -215,7 +216,7 @@ struct APIKeySection: View {
                 }
             }
             if let failure {
-                Text(failure).font(.footnote).foregroundStyle(.red)
+                Text(failure).font(.footnote).foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme))
             }
         } footer: {
             Text(provider.help)

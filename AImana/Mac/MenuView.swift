@@ -4,9 +4,13 @@ import RelayKit
 import SwiftUI
 
 struct MenuView: View {
+    @Environment(\.colorScheme) private var scheme
     @Bindable var controller: RelayController
     @Environment(\.openSettings) private var openSettings
     @State private var expandedProviders: [String: Bool]
+    /// The Mac app has no auto-updater: say when a newer release is out (checked at most once a day).
+    @State private var update: AppUpdate?
+    private static let updates = UpdateCheck(currentVersion: RelayVersion.current)
 
     init(controller: RelayController) {
         self.controller = controller
@@ -88,10 +92,16 @@ struct MenuView: View {
             .frame(height: min(providerContentHeight, 500))
             Divider()
             PublishFooter(controller: controller)
+            if let update {
+                Link(destination: update.pageURL) {
+                    Label(String(localized: "Version \(update.version) is available"), systemImage: "arrow.down.circle")
+                }
+                .font(.caption)
+            }
             if controller.legacyJobLoaded {
                 Label("The old usage-relay job is still running. See Settings.", systemImage: "exclamationmark.triangle")
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
             }
             HStack {
                 if !controller.isDemo {
@@ -111,6 +121,10 @@ struct MenuView: View {
         }
         .padding(SoftTheme.Space.lg)
         .frame(width: 340)
+        .task {
+            guard !controller.isDemo else { return }
+            update = await Self.updates.refresh()
+        }
     }
 }
 
@@ -132,20 +146,23 @@ private struct ProviderSection: View {
                         Text(name).font(.subheadline.weight(.semibold))
                         Spacer(minLength: 4)
                         if let source = entry?.source { SourceBadge(source: source) }
+                        // The percentage is the row's datum, so it gets the size; the rest stays secondary.
+                        if let headline {
+                            Text(UsageFormatter.percentText(headline.displayUsedPercent))
+                                .font(.title3.weight(.semibold).monospacedDigit())
+                                .lineLimit(1)
+                        }
                     }
                     if let headline {
-                        HStack(spacing: SoftTheme.Space.xs) {
-                            Text(headline.kind.title).lineLimit(1).minimumScaleFactor(0.85)
-                            Spacer(minLength: 4)
-                            Text(UsageFormatter.percentText(headline.displayUsedPercent)).monospacedDigit()
-                        }
-                        .font(.caption)
                         UsageBar(window: headline, mode: .used)
                             .frame(height: 6)
-                        if let note = note(for: headline) {
-                            Text(note).font(.caption2).foregroundStyle(.secondary)
-                                .lineLimit(1).minimumScaleFactor(0.8)
+                        HStack(spacing: SoftTheme.Space.xs) {
+                            Text(headline.kind.title)
+                            Spacer(minLength: 4)
+                            if let note = note(for: headline) { Text(note) }
                         }
+                        .font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                     } else if entry?.usage != nil {
                         Text("Outdated").font(.caption).foregroundStyle(.secondary)
                     } else if let error = entry?.error {
@@ -170,7 +187,7 @@ private struct ProviderSection: View {
             if expanded {
                 if let usage = entry?.usage {
                     ForEach(usage.windows.filter { $0.kind != headline?.kind }, id: \.kind) { window in
-                        WindowRow(window: window)
+                        WindowRow(window: window, providerID: providerID)
                             .padding(.top, SoftTheme.Space.xs)
                     }
                     Text(String(format: String(localized: "Updated %@"), relative(usage.lastUpdated)))
@@ -201,6 +218,7 @@ private struct ProviderSection: View {
 
 private struct WindowRow: View {
     let window: UsageWindow
+    let providerID: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -226,6 +244,8 @@ private struct WindowRow: View {
                 Text(reset).font(.caption2).foregroundStyle(.secondary)
             }
         }
+        // VoiceOver reads title, percentage, bar and reset as one row.
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -308,6 +328,7 @@ private struct CostCell: View {
 }
 
 private struct PublishFooter: View {
+    @Environment(\.colorScheme) private var scheme
     let controller: RelayController
 
     var body: some View {
@@ -328,12 +349,12 @@ private struct PublishFooter: View {
                     .foregroundStyle(.secondary)
             }
             if let error = controller.lastError {
-                Text(error).font(.caption).foregroundStyle(.red)
+                Text(error).font(.caption).foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme))
             }
             if controller.isRedirected {
                 Text(String(format: String(localized: "Debug output: %@"), controller.output.path))
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                     .lineLimit(2)
             }
         }

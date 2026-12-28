@@ -1,4 +1,5 @@
 import AImanaCore
+import AImanaSignIn
 import Foundation
 
 /// Lets the widgets fetch providers with on-phone credentials while the app is closed. The relay file is
@@ -48,21 +49,15 @@ enum WidgetRefresher {
         let claude = AppGroup.claudeTokens(transport: transport, lockTimeout: lockTimeout)
         let consent = DirectAccessConsent()
         let store = AppGroup.snapshotStore()
-        let openRouter = OpenRouterProvider(store: AppGroup.keychain(), transport: transport)
-        let copilot = CopilotProvider(store: AppGroup.keychain(), transport: transport)
-        // DeepSeek, Moonshot, xAI: balance only (no lanes); the widgets skip them, the snapshot keeps them current.
-        let balances: [any UsageProvider] = BalanceDescriptor.all.map {
-            BalanceProvider(descriptor: $0, store: AppGroup.keychain(), transport: transport)
-        }
+        // Balances (DeepSeek, Moonshot, xAI) have no lanes: the widgets skip them, the snapshot keeps them current.
+        let keyed = KeyedProviders.all(store: AppGroup.keychain(), transport: transport)
 
         // Reads the Keychain, which also answers "no" before the first unlock after a restart.
         func isDue() -> Bool {
             // Sessions without the user's consent are never used, so they never make a fetch due.
             var signedIn = PhoneDirectAccess.activeProviders(consent: consent, claudeSignedIn: claude.isSignedIn,
                                                              codexSignedIn: codex.isSignedIn).map(\.rawValue).sorted()
-            signedIn += (openRouter.isEnabled ? [OpenRouterProvider.providerID] : [])
-                + (copilot.isEnabled ? [CopilotProvider.providerID] : [])
-                + balances.filter(\.isEnabled).map(\.id)
+            signedIn += keyed.filter(\.isEnabled).map(\.id)
             return due(store.load(), signedIn, RefreshPreferences.lastAttempt(), .now)
         }
         guard isDue() else { return }
@@ -78,37 +73,12 @@ enum WidgetRefresher {
                 tokens: codex, relay: SnapshotProvider(id: "codex", displayName: "OpenAI Codex", items: saved),
                 consent: consent, transport: transport)
             let delivery = PhoneDirectAccess.notificationDelivery(claude: claude, codex: codex, consent: consent)
-            let service = UsageService(providers: [
-                claudeProvider,
-                codexProvider,
-                openRouter,
-                copilot,
-            ] + balances, store: store, history: AppGroup.historyStore())
+            let service = UsageService(providers: [claudeProvider, codexProvider] + keyed,
+                                       store: store, history: AppGroup.historyStore())
             let states = await service.refresh()
             WidgetStatusPreferences.update(from: states)
             await delivery.didRefresh(states)
         }
-    }
-
-    /// Returns when `work` finishes or after `seconds`, whichever comes first, without cancelling `work`.
-    private static func withDeadline(_ seconds: TimeInterval, _ work: @escaping @Sendable () async -> Void) async {
-        let once = Once()
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            Task {
-                await work()
-                if once.claim() { continuation.resume() }
-            }
-            Task {
-                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-                if once.claim() { continuation.resume() }
-            }
-        }
-    }
-
-    private final class Once: @unchecked Sendable {
-        private let lock = NSLock()
-        private var claimed = false
-        func claim() -> Bool { lock.withLock { defer { claimed = true }; return !claimed } }
     }
 }
 

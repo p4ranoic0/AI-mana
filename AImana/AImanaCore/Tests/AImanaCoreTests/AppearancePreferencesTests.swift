@@ -6,18 +6,21 @@ import Testing
     @Test func defaultsAndPersistence() {
         let defaults = UserDefaults(suiteName: "appearance-test-\(UUID().uuidString)")!
         #expect(AppearancePreferences.theme(defaults: defaults) == .system)
-        #expect(AppearancePreferences.accent(defaults: defaults) == .blue)
         AppearancePreferences.setTheme(.dark, defaults: defaults)
-        AppearancePreferences.setAccent(.purple, defaults: defaults)
         #expect(AppearancePreferences.theme(defaults: defaults) == .dark)
-        #expect(AppearancePreferences.accent(defaults: defaults) == .purple)
     }
 
     @Test func unknownValuesUseDefaults() {
         let defaults = UserDefaults(suiteName: "appearance-test-\(UUID().uuidString)")!
         defaults.set("unknown", forKey: AppearancePreferences.themeKey)
-        defaults.set("unknown", forKey: AppearancePreferences.accentKey)
         #expect(AppearancePreferences.theme(defaults: defaults) == .system)
-        #expect(AppearancePreferences.accent(defaults: defaults) == .blue)
+    }
+
+    /// The accent picker is gone (each AI keeps its brand colour); a value saved by an older version is ignored.
+    @Test func legacyAccentValueIsIgnored() {
+        let defaults = UserDefaults(suiteName: "appearance-test-\(UUID().uuidString)")!
+        defaults.set("purple", forKey: "appearance.accent")
+        AppearancePreferences.setTheme(.light, defaults: defaults)
+        #expect(AppearancePreferences.theme(defaults: defaults) == .light)
     }
 }

@@ -26,7 +26,6 @@ struct ProviderEntry: TimelineEntry {
     let providerID: String
     let info: UsageInfo?
     var mode: DisplayMode = DisplayPreferences.mode()
-    var accent: AppearanceAccent = AppearancePreferences.accent()
     var loginRequiredIDs: Set<String> = WidgetStatusPreferences.loginRequiredProviderIDs()
 
     /// Only this widget's own provider counts: another provider's expired login is not this widget's problem.
@@ -67,8 +66,8 @@ struct ProviderWidget: Widget {
         AppIntentConfiguration(kind: "ProviderWidget", intent: SelectProviderIntent.self,
                                provider: ProviderTimelineProvider()) { entry in
             ProviderWidgetView(entry: entry)
-                .tint(entry.accent.color)
-                .containerBackground(for: .widget) { WidgetCanvas(accent: entry.accent.color) }
+                .tint(SoftTheme.neutralAccent)
+                .containerBackground(for: .widget) { WidgetCanvas(accent: SoftTheme.providerTint(entry.providerID)) }
         }
         .configurationDisplayName(WidgetStrings.text("Provider"))
         .description(WidgetStrings.text("One provider's session and weekly quota, with pace."))
@@ -124,9 +123,9 @@ private struct ProviderRings: View {
     var body: some View {
         if let session = info.window(.session), let weekly = info.window(.weekly) {
             UsageConcentricRings(session: session, weekly: weekly, mode: entry.mode, size: size,
-                                 sessionPace: UsagePace(window: session, now: entry.date))
+                                 sessionPace: UsagePace(window: session, now: entry.date), providerID: info.providerID)
         } else if let window = headline(info) {
-            UsageRing(window: window, mode: entry.mode, size: size)
+            UsageRing(window: window, mode: entry.mode, size: size, providerID: info.providerID)
         }
     }
 }
@@ -193,16 +192,17 @@ private struct ProviderLane: View {
 
 /// Outdated beats an expired sign-in beats pace beats reset: the most useful single line for a glance.
 private struct ProviderFootnote: View {
+    @Environment(\.colorScheme) private var scheme
     let info: UsageInfo
     let entry: ProviderEntry
 
     var body: some View {
         if isStale(info, now: entry.date) {
             Text(WidgetStrings.format("Outdated · %@", WidgetStrings.updated(info.lastUpdated, relativeTo: entry.date)))
-                .softText(.caption).foregroundStyle(.orange).lineLimit(1).minimumScaleFactor(0.8)
+                .softText(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme)).lineLimit(1).minimumScaleFactor(0.8)
         } else if entry.loginRequired {
             Text(WidgetStrings.signInAgain(for: [entry.providerID]))
-                .softText(.caption).foregroundStyle(.orange).lineLimit(1).minimumScaleFactor(0.8)
+                .softText(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme)).lineLimit(1).minimumScaleFactor(0.8)
         } else if let session = info.window(.session) ?? headline(info),
                   let pace = UsagePace(window: session, now: entry.date),
                   pace.status == .fast || pace.status == .depleted {
@@ -213,7 +213,7 @@ private struct ProviderFootnote: View {
             } icon: {
                 Image(systemName: "exclamationmark.triangle.fill")
             }
-            .softText(.caption).foregroundStyle(.orange)
+            .softText(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
             .lineLimit(1).minimumScaleFactor(0.8)
         } else if let text = UsageFormatter.resetText(for: headline(info)?.resetsAt, now: entry.date) {
             Text(text).softText(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)

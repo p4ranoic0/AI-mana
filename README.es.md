@@ -1,225 +1,239 @@
-Install: https://p4ranoic0.github.io/AI-mana/
-
 # AI·mana
 
-**Tus cuotas y tu gasto en herramientas de IA para programar, nativo en iPhone, iPad, Apple Watch y Mac.**
+**Mira cuánto te queda de tus límites de Claude Code y Codex, en tu teléfono y en tu computadora.**
 
-[English](README.md)
+[Guía de instalación](https://p4ranoic0.github.io/AI-mana/) · [Descargas](https://github.com/p4ranoic0/AI-mana/releases) · [English](README.md)
 
-AI·mana muestra:
-- cuánto llevas usado de tus límites de Claude Code y Codex;
-- cuándo se reinicia cada ventana;
-- si a tu ritmo se te acabará antes del reinicio;
-- cuánto costaría ese uso a precios públicos de la API.
+AI·mana muestra cuánto llevas usado de cada ventana de 5 horas y semanal, cuándo se reinicia y si a tu ritmo actual se
+te acabará antes. También estima cuánto costaría ese uso a precios públicos de la API y sigue el saldo prepago de
+proveedores de API.
 
-También sigue el saldo prepago de proveedores de API directamente desde el iPhone, sin Mac.
-
-Es gratis y de código abierto (MIT). No tiene cuenta ni servidor. Por defecto usa **solo fuentes de datos
-oficiales**; leer el uso directamente de Claude y ChatGPT es opcional, viene desactivado y se explica abajo.
-
-> AI·mana es un proyecto independiente. No está afiliado a Anthropic, OpenAI, GitHub, OpenRouter, DeepSeek, Moonshot
-> AI ni xAI, ni cuenta con su respaldo o patrocinio. Sus nombres se usan solo para indicar compatibilidad.
+Es gratis y de código abierto (MIT). No tiene cuenta, servidor propio ni analítica. Por defecto lee **solo fuentes de
+datos oficiales**.
 
 <p align="center">
   <img src="docs/screenshots/dashboard-light.png" width="200" alt="Panel, tema claro">
   <img src="docs/screenshots/dashboard-dark.png" width="200" alt="Panel, tema oscuro">
   <img src="docs/screenshots/detail.png" width="200" alt="Detalle de Claude Code con presupuesto diario">
-  <img src="docs/screenshots/balances.png" width="200" alt="Saldos de proveedores de API">
+  <img src="docs/screenshots/costs.png" width="200" alt="Costos estimados a precios de API">
 </p>
 
 <p align="center">
   <img src="docs/screenshots/ipad-dashboard.png" height="300" alt="Panel en iPad">
   <img src="docs/screenshots/mac-menu.png" height="300" alt="App de la barra de menús del Mac">
-  <img src="docs/screenshots/watch.png" height="200" alt="App del Apple Watch">
+  <img src="docs/screenshots/balances.png" height="300" alt="Saldos de proveedores de API">
+  <img src="docs/screenshots/watch.png" height="160" alt="App del Apple Watch">
 </p>
+
+> AI·mana es un proyecto independiente. No está afiliado a Anthropic, OpenAI, GitHub, OpenRouter, DeepSeek, Moonshot
+> AI ni xAI, ni cuenta con su respaldo o patrocinio. Sus nombres se usan solo para indicar compatibilidad.
+
+## Descargas
+
+| Dispositivo | Qué descargar | Qué hace |
+|---|---|---|
+| Android | [AImana.apk](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana.apk) | App del teléfono |
+| iPhone, iPad, Apple Watch | [Compilar con Xcode](#iphone-y-ipad) (aún no está en la App Store) | App, widgets y Watch |
+| Mac | [AImana.dmg](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana.dmg) | App de la barra de menús; publica tu uso |
+| Windows | [AImana-Setup.exe](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana-Setup.exe) | App de bandeja; publica tu uso |
+| Linux | `brew install p4ranoic0/tap/usage-relay`, y la app de bandeja `.deb` en [Releases](https://github.com/p4ranoic0/AI-mana/releases) | App de bandeja; publica tu uso |
+
+## Cómo funciona
+
+Tu teléfono puede obtener las cuotas de Claude Code y Codex de dos formas:
+
+1. **Desde tu computadora (por defecto).** La computadora donde usas Claude Code o Codex lee sus datos oficiales de
+   uso y escribe un resumen pequeño, `usage-relay.json`, en una carpeta que se sincroniza con tu teléfono (iCloud
+   Drive u OneDrive). El teléfono lee ese archivo. No contiene credenciales ni prompts.
+2. **Directamente (opcional, desactivado por defecto).** Inicias sesión en el teléfono, o dejas que la app de la
+   computadora lea la sesión que el CLI ya guarda. Lee [Acceso directo](#acceso-directo-opcional) antes de activarlo.
+
+```
+Statusline de Claude Code ─┐
+                           ├─▶ AI·mana en Mac, Windows o Linux ─▶ usage-relay.json ──────▶ teléfono y Watch
+Logs de sesión de Codex ───┘                                     (iCloud Drive u OneDrive)
+
+Tus claves de API ──────────────────────────────────────────────────────────────────────▶ se leen en el teléfono
+```
+
+Los saldos de API (OpenRouter, GitHub Copilot, DeepSeek, Moonshot/Kimi, xAI) no necesitan computadora: añade tu clave
+en el teléfono y este consulta directo al proveedor. Los costos estimados siempre se calculan en tu computadora a
+partir de los contadores locales de tokens.
+
+## Primeros pasos
+
+Tres pasos, en este orden. Si solo quieres saldos de API, haz el paso 2 y añade tus claves en Ajustes.
+
+### 1. Publica tu uso desde tu computadora
+
+Hazlo en la computadora donde usas Claude Code o Codex.
+
+**Mac**
+
+1. Descarga [AImana.dmg](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana.dmg), ábrelo y arrastra
+   AI·mana a Aplicaciones. Iníciala; aparecerá en la barra de menús.
+2. La descarga no está notarizada. En macOS 15 o posterior, tras el primer bloqueo ve una vez a **Configuración del
+   Sistema › Privacidad y seguridad › Abrir de todos modos**. En versiones anteriores, haz clic derecho en la app y
+   elige **Abrir**.
+3. En sus ajustes, instala la integración del statusline de Claude Code y comprueba que iCloud Drive esté disponible.
+
+La app escribe sola `iCloud Drive/AImana/usage-relay.json`.
+
+**Windows**
+
+1. Descarga [AImana-Setup.exe](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana-Setup.exe) y
+   ejecútalo. El asistente pide la carpeta sincronizada, publica el archivo e instala la app de bandeja.
+2. El instalador no está firmado. Si aparece SmartScreen, elige **Más información › Ejecutar de todas formas**.
+3. Anota la carpeta que muestra la última pantalla; de ahí eliges el archivo en el paso 3.
+
+**Linux**
+
+1. Instala el relay con Homebrew, o descarga el archivo de Linux desde
+   [Releases](https://github.com/p4ranoic0/AI-mana/releases). Necesita la biblioteca `libcurl` del sistema
+   (en Ubuntu: `sudo apt install libcurl4`).
+
+   ```sh
+   brew install p4ranoic0/tap/usage-relay
+   usage-relay setup --output /ruta/a/la/carpeta/sincronizada/usage-relay.json
+   ```
+
+2. Opcional: instala la app de bandeja (el `.deb` de Releases) para ver tus cuotas también en la computadora.
+
+En Windows y Linux, `setup` encuentra tus datos de Claude Code y Codex, publica una vez, instala la captura del
+statusline de Claude y actualiza el archivo cada cinco minutos en segundo plano.
+
+### 2. Instala la app en tu teléfono
+
+#### Android
+
+Descarga [AImana.apk](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana.apk) en el teléfono y
+ábrelo. Android puede pedir permiso para instalar desde el navegador o Archivos; puedes revocarlo después.
+
+#### iPhone y iPad
+
+AI·mana aún no está en la App Store, así que se compila con Xcode. Necesitas un Mac con Xcode 26 o posterior, iOS 17
+o posterior (watchOS 10 para el Watch) y un Apple ID. Con un Apple ID gratuito la app vence a los 7 días y hay que
+recompilarla.
+
+```bash
+brew install xcodegen
+git clone https://github.com/p4ranoic0/AI-mana.git AImana && cd AImana
+cp AImana/Config/Local.xcconfig.example AImana/Config/Local.xcconfig
+# Edita Local.xcconfig: tu Team ID y un prefijo de bundle propio, por ejemplo com.tunombre
+cd AImana && xcodegen generate && open AImana.xcodeproj
+```
+
+Conecta el iPhone, elige el esquema `AImana` y tu dispositivo, y pulsa Run.
+
+### 3. Conecta el teléfono al archivo
+
+1. En AI·mana, abre **Ajustes › Tu computadora** (en el primer uso, el panel muestra el mismo botón).
+2. Toca **Elegir archivo del relay…** y elige `usage-relay.json` (en `iCloud Drive/AImana`, o en la carpeta del
+   paso 1).
+3. Aparecen tus cuotas de Claude Code y Codex. En iPhone, añade los widgets, la app del Watch o la Live Activity si
+   quieres.
+
+### Si algo no aparece
+
+- Los datos de Claude Code aparecen después de tu siguiente mensaje en Claude Code, cuando se ejecuta su statusline.
+- En Windows o Linux: ejecuta `usage-relay doctor`. Revisa cada parte y te dice cómo arreglar lo que falte. En Windows
+  también puedes usar **AI·mana — check setup** en Inicio.
+- iCloud para Windows puede tardar en subir el archivo. OneDrive también funciona en el selector de archivos del
+  teléfono.
+- Una lectura vieja dice por qué: tu computadora dejó de publicar, o el CLI no se ha usado desde entonces.
 
 ## Funciones
 
 **iPhone y iPad**
-- Panel con cada ventana de 5 horas y semanal, mostrada como usado o restante, en barras o anillos.
-- Proyección de ritmo: ¿llegarás al límite antes del reinicio?
-- Costos estimados equivalentes a la API, con historial. Se calculan en tu Mac a partir de los contadores locales
-  de tokens.
-- Widgets de pantalla de inicio y de bloqueo, botón interactivo de actualizar y control en el Centro de Control.
-- Live Activity y Dynamic Island para el proveedor que estás siguiendo.
+- Panel con cada ventana de 5 horas y semanal, como usado o restante, y proyección de ritmo.
+- Presupuesto diario y burndown por ventana, e historial de costos equivalentes a la API.
+- Widgets de pantalla de inicio y de bloqueo, control en el Centro de Control, Live Activity y Dynamic Island.
 - Siri y Atajos (por ejemplo "How much Claude is left in AI·mana?"; las frases de Siri están en inglés).
 - Notificaciones de ritmo rápido, de cuota disponible otra vez y un resumen diario.
 - Seis idiomas: español, inglés, portugués (Brasil), francés, alemán e italiano.
 
-**Apple Watch**
-- App y complicaciones para la esfera, sincronizadas desde el iPhone.
+**Apple Watch:** app y complicaciones para la esfera, sincronizadas desde el iPhone.
 
-**Mac (barra de menú)**
-- Lee los datos oficiales del statusline de Claude Code (`rate_limits`), sin credenciales.
-- Lee los logs locales de sesión de Codex (`~/.codex/sessions`).
-- Estima costos a partir de los contadores locales de tokens y de los precios públicos de los modelos.
-- Publica un archivo de resumen en tu iCloud Drive para el iPhone. No contiene credenciales ni prompts.
-- Acceso directo opcional: lee la sesión que Claude Code o Codex ya guardan en el Mac para añadir límites por modelo y
-  créditos (desactivado por defecto, ver [Acceso directo](#acceso-directo-opcional)).
+**Android:** el mismo panel, saldos de API y acceso directo opcional. Las sesiones se cifran con el Keystore de
+Android.
 
-**Proveedores de API, en el iPhone y sin Mac** (con tu propia clave)
-- OpenRouter, GitHub Copilot, DeepSeek, Moonshot (Kimi) y xAI. Las claves quedan en el Llavero de iOS.
+**Barra de menús del Mac:** lee los datos oficiales del statusline de Claude Code (`rate_limits`) y los logs locales de
+sesión de Codex, estima costos y publica el archivo en iCloud Drive.
 
-## Cómo funciona
+**Bandeja de Windows y Linux:** haz clic en el icono para ver tus cuotas en la computadora; `usage-relay` publica el
+archivo.
 
-```
-Statusline de Claude Code ─┐
-                           ├─▶ AI·mana para Mac, o usage-relay ─▶ usage-relay.json ──────▶ iPhone · iPad · Watch
-Logs de sesión de Codex ───┘   en Windows y Linux                 en iCloud Drive u OneDrive
+## Acceso directo (opcional)
 
-Tus claves de API ───────────────────────────────────────────────────────────────────────▶ se leen en el iPhone
-```
+Puedes prescindir de la computadora para las cuotas de Claude Code y Codex:
 
-El iPhone lee el resumen que publica tu computadora. Las consultas a los proveedores de API van directo desde tu
-dispositivo a ese proveedor. AI·mana no tiene servidor ni analítica. Ver [PRIVACY.md](PRIVACY.md).
+- **iPhone y Android:** en **Ajustes**, inicia sesión con Claude o ChatGPT en el teléfono.
+- **Mac:** en los ajustes de la app de la barra de menús, activa **Claude** o **Codex: leer el uso directamente**.
+  AI·mana lee la sesión que el CLI guarda en el Mac; nunca la cambia ni la renueva.
+- **Windows y Linux:** la app de bandeja pregunta una vez por proveedor y luego lee la sesión que guarda el CLI.
+  Cuando la sesión de Claude está por vencer, le pide al CLI de Claude que la renueve.
 
-### Acceso directo (opcional)
-
-Puedes saltarte el relay para las cuotas de Claude Code y Codex:
-
-- **En el iPhone:** en **Ajustes**, inicia sesión con Claude o ChatGPT en el propio teléfono. No necesitas
-  computadora.
-- **En Android:** en **Ajustes**, inicia sesión con Claude o ChatGPT en el propio teléfono. La sesión se cifra con
-  el Keystore de Android. Ahí también puedes pegar claves de API de DeepSeek, Moonshot (Kimi), xAI, OpenRouter y Copilot.
-- **En el Mac:** en los ajustes de la app de la barra de menús, activa **Claude** o **Codex: leer el uso
-  directamente**. AI·mana lee la sesión que el CLI ya guarda en el Mac. Solo la lee; nunca la cambia ni la renueva.
-- **En Windows y Linux:** la app de bandeja de AI·mana pregunta una vez por proveedor y luego lee la sesión que el CLI
-  guarda en la computadora. Nunca la escribe; cuando la sesión de Claude está por vencer, le pide al CLI de Claude
-  que la renueve.
-
-El acceso directo viene **desactivado** y pide aceptar un aviso antes, porque usa endpoints de uso que no son APIs
-públicas:
+Viene **desactivado** y muestra un aviso antes, porque usa endpoints de uso que no son APIs públicas:
 
 - Los términos de Claude Code de Anthropic prohíben que apps de terceros ofrezcan el inicio de sesión de Claude.ai o
   usen sus credenciales.
 - Los términos de OpenAI restringen el acceso programático a sus servicios.
 - Ningún proveedor lo ha autorizado. Activarlo es tu decisión y podría limitar o suspender tu cuenta.
 
-Si un endpoint falla, AI·mana vuelve al relay y te lo indica. Los costos estimados siguen saliendo de los logs de tu
-computadora, así que necesitan el relay. Cerrar sesión o desactivar el acceso directo borra la sesión del teléfono y
-retira tu consentimiento.
+Si un endpoint falla, AI·mana vuelve al archivo de tu computadora y te lo indica. Cerrar sesión o desactivar el acceso
+directo borra la sesión del teléfono y retira tu consentimiento.
 
-## Primeros pasos
+## Privacidad
 
-La configuración tiene tres pasos. Síguelos en orden. Android puede usar el mismo archivo del relay.
-
-### Qué necesitas
-
-- Un iPhone o iPad con iOS / iPadOS 17 o posterior (Apple Watch: watchOS 10 o posterior).
-- Un Mac con Xcode 26 o posterior, para instalar la app del iPhone. AI·mana aún no está en la App Store.
-- Un Apple ID. Sirve una cuenta gratuita, pero Apple hace que las apps compiladas con ella venzan a los 7 días, así
-  que tendrás que recompilar cada semana.
-- Para las cuotas de Claude Code y Codex: la computadora donde los usas (Mac, Windows o Linux) y una carpeta que
-  comparta con tu iPhone (iCloud Drive u OneDrive). Los saldos de API no necesitan computadora.
-
-### Paso 1: instala la app en tu iPhone
-
-1. Instala [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`.
-2. Descarga el código y prepara la configuración:
-
-   ```bash
-   git clone https://github.com/p4ranoic0/AI-mana.git AImana
-   cd AImana
-   cp AImana/Config/Local.xcconfig.example AImana/Config/Local.xcconfig
-   ```
-
-3. Edita `AImana/Config/Local.xcconfig`: pon tu Team ID y un prefijo de bundle propio (por ejemplo `com.tunombre`).
-4. Genera y abre el proyecto:
-
-   ```bash
-   cd AImana && xcodegen generate && open AImana.xcodeproj
-   ```
-
-5. Conecta tu iPhone, elige el esquema `AImana` y tu dispositivo, y pulsa Run.
-
-Si solo quieres seguir saldos de API, ya terminaste: añade tus claves en los ajustes de la app.
-
-### Paso 2: publica tu uso desde tu computadora
-
-Hazlo en la computadora donde usas Claude Code o Codex. Elige tu sistema:
-
-**Mac**
-
-1. Descarga [AImana.dmg](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana.dmg), ábrelo y arrastra AI·mana a Aplicaciones. Iníciala desde Aplicaciones; aparecerá en la barra de menús.
-2. Esta descarga no está notarizada. En macOS 15 o posterior, tras el primer bloqueo ve una vez a **Configuración del Sistema › Privacidad y seguridad › Abrir de todos modos**. En versiones anteriores, haz clic derecho en la app y elige **Abrir**.
-3. En sus ajustes, instala la integración del statusline de Claude Code y comprueba que iCloud Drive esté disponible.
-
-La app publica sola `iCloud Drive/AImana/usage-relay.json`.
-
-**Windows**
-
-1. Descarga [AImana-Setup.exe](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana-Setup.exe) y haz doble clic. El asistente pide la carpeta sincronizada y publica el archivo del relay. También instala la app de bandeja de AI·mana: haz clic en su icono para ver tus cuotas en la computadora.
-2. El instalador no está firmado. Si aparece SmartScreen, elige **Más información → Ejecutar de todas formas**.
-3. Guarda la carpeta que muestra la pantalla final para el paso 3. Si hace falta, usa **AI·mana — check setup** en Inicio.
-
-**Linux**
-
-1. Instálalo con [Homebrew](https://github.com/p4ranoic0/homebrew-tap), o descarga el archivo de Linux desde
-   [Releases](https://github.com/p4ranoic0/AI-mana/releases):
-
-   ```sh
-   brew install p4ranoic0/tap/usage-relay
-   ```
-
-   El binario necesita la biblioteca `libcurl` del sistema (en Ubuntu: `sudo apt install libcurl4`). Para ver tus
-   cuotas también en la computadora, instala la app de bandeja (el archivo `.deb` en
-   [Releases](https://github.com/p4ranoic0/AI-mana/releases)).
-2. Publica en una carpeta que se sincronice con tu iPhone:
-
-   ```sh
-   usage-relay setup --output /ruta/a/la/carpeta/sincronizada/usage-relay.json
-   ```
-
-`setup` encuentra tus datos de Claude Code y Codex, publica una vez, instala la captura del statusline de Claude y
-programa una publicación cada cinco minutos en segundo plano (una tarea oculta en Windows, un timer de systemd del
-usuario en Linux).
-
-### Paso 3: conecta el iPhone
-
-1. Abre AI·mana en tu iPhone y ve a **Ajustes › Tu computadora**. En el primer uso, el panel muestra el mismo
-   botón.
-2. Toca **Elegir archivo del relay…** y elige `usage-relay.json` en el selector de Archivos (carpeta
-   `iCloud Drive/AImana`, o la que mostró `setup`).
-3. Tus cuotas de Claude Code y Codex aparecen en el panel. Añade los widgets, la app del Watch o la Live Activity si
-   quieres.
-
-### Android: instala la app
-
-Descarga [AImana.apk](https://github.com/p4ranoic0/AI-mana/releases/latest/download/AImana.apk) en tu teléfono Android y ábrelo para instalarlo. Android puede pedir permiso para instalar desde el navegador o Archivos. En AI·mana, elige el mismo `usage-relay.json` con el selector de archivos de Android. Puedes revocar ese permiso después. Sin relay, inicia sesión o añade claves de API en **Ajustes** (ver [Acceso directo](#acceso-directo-opcional)).
-
-### Si algo no aparece
-
-- En Windows o Linux: ejecuta `usage-relay doctor`. Revisa cada parte y te dice cómo arreglar lo que falte.
-- Los datos de Claude Code aparecen después de tu siguiente mensaje en Claude Code, cuando se ejecuta su statusline.
-- iCloud para Windows puede tardar en subir el archivo. OneDrive también funciona en el selector de Archivos del
-  iPhone.
-- Para quitar la tarea en segundo plano y restaurar tu statusline anterior: `usage-relay uninstall`.
+AI·mana no tiene servidor ni analítica. El archivo del relay queda en la carpeta en la nube que elegiste. Las consultas
+a proveedores de API van directo desde tu dispositivo a ese proveedor. Las claves se guardan en el Llavero de iOS o en
+el Keystore de Android. Android, la app del Mac y la de bandeja preguntan a GitHub una vez al día, de forma anónima, si
+hay una versión nueva; en Android y en la bandeja puedes desactivarlo. Detalles en [PRIVACY.md](PRIVACY.md).
 
 ## Más detalles
 
-### Para usuarios de terminal
+<details>
+<summary>Actualizar</summary>
 
-- Si macOS aún bloquea la app copiada después de aprobarla en Privacidad y seguridad, quita el atributo de cuarentena con `xattr -dr com.apple.quarantine /Applications/AImana.app` y ábrela otra vez.
-- Windows: instala con [Scoop](https://scoop.sh/) usando `scoop bucket add aimana https://github.com/p4ranoic0/scoop-bucket`, luego `scoop install usage-relay` y `usage-relay setup`.
-- Mac o Linux: usa [Homebrew](https://github.com/p4ranoic0/homebrew-tap) con `brew install p4ranoic0/tap/usage-relay`.
-- El ZIP de Windows y los archivos del relay para Mac y Linux siguen en [Releases](https://github.com/p4ranoic0/AI-mana/releases). WSL puede usar el relay de Linux como se explica abajo.
+- iPhone: `git pull` y vuelve a ejecutar el esquema desde Xcode.
+- Mac: descarga el DMG más reciente y reemplaza la app en Aplicaciones.
+- Android: instala el APK más reciente encima del anterior. La app te avisa cuando sale uno nuevo.
+- Windows: ejecuta el instalador más reciente, o `scoop update usage-relay`. Linux: `brew upgrade usage-relay`.
 
-### Actualizar
+</details>
 
-- iPhone: `git pull` y vuelve a ejecutar el esquema desde Xcode. Mac: descarga el DMG más reciente y reemplaza la app en Aplicaciones.
-- Windows: `scoop update usage-relay`. Linux: `brew upgrade usage-relay`. La tarea en segundo plano sigue funcionando.
+<details>
+<summary>Otras formas de instalar el relay</summary>
 
-### Referencia del relay
+- Windows con [Scoop](https://scoop.sh/): `scoop bucket add aimana https://github.com/p4ranoic0/scoop-bucket`, luego
+  `scoop install usage-relay` y `usage-relay setup`.
+- Mac o Linux con [Homebrew](https://github.com/p4ranoic0/homebrew-tap): `brew install p4ranoic0/tap/usage-relay`.
+- El ZIP de Windows y los archivos de Mac y Linux están en [Releases](https://github.com/p4ranoic0/AI-mana/releases).
+- Si macOS aún bloquea la app después de aprobarla, ejecuta
+  `xattr -dr com.apple.quarantine /Applications/AImana.app` y ábrela otra vez.
+
+</details>
+
+<details>
+<summary>Referencia de comandos del relay</summary>
 
 `usage-relay setup [--output ARCHIVO] [--interval MINUTOS]`, `doctor`, `uninstall`, `run [--output ARCHIVO]`,
-`check ARCHIVO`, `costs` y `--version`. La salida predeterminada es `iCloudDrive/AImana/usage-relay.json` en Windows
-si existe iCloud Drive (si no, OneDrive; si no, `AImana` en tu carpeta de usuario), y `~/AImana/usage-relay.json` en
-Linux. Si Linux no tiene systemd, `setup` te muestra una línea de crontab para que la añadas. En Linux el estado usa
-`${XDG_DATA_HOME:-~/.local/share}/aimana` y las cachés `${XDG_CACHE_HOME:-~/.cache}/aimana`; en Windows,
-`%LOCALAPPDATA%\AImana`. Para compilar el relay desde el código: `swift build -c release --package-path AImana/Relay`.
+`check ARCHIVO`, `costs` y `--version`.
 
-**WSL:** el binario de Linux también funciona dentro de WSL. Si Claude Code y Codex corren en Windows, apúntalo a sus
-datos de Windows y publica en la carpeta sincronizada de Windows:
+- Salida predeterminada: `iCloudDrive/AImana/usage-relay.json` en Windows si existe iCloud Drive (si no, OneDrive; si
+  no, `AImana` en tu carpeta de usuario), y `~/AImana/usage-relay.json` en Linux.
+- Si Linux no tiene systemd, `setup` te muestra una línea de crontab para que la añadas.
+- Estado: `${XDG_DATA_HOME:-~/.local/share}/aimana` y `${XDG_CACHE_HOME:-~/.cache}/aimana` en Linux,
+  `%LOCALAPPDATA%\AImana` en Windows.
+- `usage-relay uninstall` quita la tarea en segundo plano y restaura tu statusline anterior.
+
+</details>
+
+<details>
+<summary>WSL</summary>
+
+El binario de Linux funciona dentro de WSL. Si Claude Code y Codex corren en Windows, apúntalo a sus datos de Windows y
+publica en la carpeta sincronizada de Windows:
 
 ```sh
 WINHOME="$(wslpath "$(cmd.exe /C 'echo %USERPROFILE%' | tr -d '\r')")"
@@ -227,33 +241,37 @@ CLAUDE_CONFIG_DIR="$WINHOME/.claude" CODEX_HOME="$WINHOME/.codex" \
   usage-relay setup --output "$WINHOME/iCloudDrive/AImana/usage-relay.json"
 ```
 
-### Tests
+</details>
 
-Ejecuta `swift test` en `AImana/AImanaCore` y en `AImana/Relay`.
+<details>
+<summary>Compilar y probar desde el código</summary>
+
+- Relay: `swift build -c release --package-path AImana/Relay`.
+- Tests: `swift test` en `AImana/AImanaCore` y en `AImana/Relay`; `./gradlew test` en `Android`.
+
+</details>
 
 ## Cuando un proveedor cambia algo
 
-AI·mana depende de formatos que controlan otras empresas, y pueden cambiar sin aviso. El parser de cada proveedor
-está aislado y cubierto por tests con datos de ejemplo. Si ves números raros, abre un issue con la plantilla
-**Provider changed**.
+AI·mana depende de formatos que controlan otras empresas, y pueden cambiar sin aviso. El parser de cada proveedor está
+aislado y cubierto por tests con datos de ejemplo. Si ves números raros, abre un issue con la plantilla **Provider
+changed**.
 
 Si un proveedor nos pide parar, o cierra un endpoint de acceso directo, la siguiente versión desactiva esa integración
-y la app vuelve al relay. El cambio se anuncia en el [changelog](CHANGELOG.md).
+y la app vuelve al archivo del relay. El cambio se anuncia en el [changelog](CHANGELOG.md).
 
 ## Apoya el proyecto
 
-AI·mana es gratis. Si te ahorra quedarte sin cuota a mitad de una tarea, puedes apoyar su desarrollo:
+AI·mana es gratis. Si te ahorra quedarte sin cuota a mitad de una tarea, puedes apoyarlo:
 
-- [Ko-fi](https://ko-fi.com/post/AImana-your-AI-coding-quotas-on-iPhone-Watch-an-S1D028MW28): única o mensual, con tarjeta o PayPal. Escribe "AI·mana" en tu mensaje.
+- [Ko-fi](https://ko-fi.com/post/AImana-your-AI-coding-quotas-on-iPhone-Watch-an-S1D028MW28): única o mensual, con
+  tarjeta o PayPal. Escribe "AI·mana" en tu mensaje.
 - Yape (desde Perú): escanea este código QR con la app de Yape.
 
 <img src="docs/donate/yape.png" alt="Código QR de Yape para apoyar AI·mana" width="180">
 
-También ayudan las estrellas, los reportes de errores y las traducciones.
-
-## Contribuir
-
-Ver [CONTRIBUTING.md](CONTRIBUTING.md). Problemas de seguridad: [SECURITY.md](SECURITY.md).
+También ayudan las estrellas, los reportes de errores y las traducciones. Ver [CONTRIBUTING.md](CONTRIBUTING.md); los
+problemas de seguridad van a [SECURITY.md](SECURITY.md).
 
 ## Licencia
 

@@ -55,7 +55,8 @@ public enum NotificationPlanner {
         let enabled = preferences.isEnabled
         let text = NotificationText(locale: locale, now: now)
 
-        for provider in states where provider.error == nil {
+        // A fallback carries the direct error but fresh relay data; isUsable still drops stale or replayed readings.
+        for provider in states where provider.error == nil || provider.isFallback {
             guard let usage = provider.usage else { continue }
             for lane in AlertLane.allCases {
                 guard let window = usage.window(lane.kind) else { continue }

@@ -26,4 +26,16 @@ import Testing
         #expect(!SeverityTransitions.hasEscalation(previous: [state(50)], current: [state(5, error: .network)]))
         #expect(!SeverityTransitions.hasEscalation(previous: [state(50)], current: [state(nil)]))
     }
+
+    /// Haptics skip relay fallback readings on purpose: the relay can be older than the last direct reading, so
+    /// direct → fallback → direct would vibrate twice for the same level. Notifications use NotificationPlanner.
+    @Test func fallbackReadingsDoNotTriggerHaptics() {
+        func fallback(_ remaining: Double) -> ProviderState {
+            let base = state(remaining)
+            return ProviderState(providerID: base.providerID, displayName: base.displayName, usage: base.usage,
+                                 error: .unauthenticated, isFallback: true)
+        }
+        #expect(!SeverityTransitions.hasEscalation(previous: [state(30)], current: [fallback(5)]))
+        #expect(!SeverityTransitions.hasEscalation(previous: [fallback(5)], current: [state(5)]))
+    }
 }

@@ -1,0 +1,417 @@
+{
+  "cases" : [
+    {
+      "capsuleFill" : "D97757",
+      "cardBackground" : "F7E1DA",
+      "color" : "D97757",
+      "dark" : false,
+      "id" : "claude",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "98533D"
+    },
+    {
+      "capsuleFill" : "EAB4A3",
+      "color" : "EAB4A3",
+      "dark" : false,
+      "id" : "claude",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "D97757",
+      "cardBackground" : "33221F",
+      "color" : "D97757",
+      "dark" : true,
+      "id" : "claude",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "D97757"
+    },
+    {
+      "capsuleFill" : "884D3C",
+      "color" : "884D3C",
+      "dark" : true,
+      "id" : "claude",
+      "onColor" : "FBF6EE",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "0D0D0D",
+      "cardBackground" : "CACACA",
+      "color" : "0D0D0D",
+      "dark" : false,
+      "id" : "codex",
+      "onColor" : "FBF6EE",
+      "shade" : "full",
+      "text" : "0D0D0D"
+    },
+    {
+      "capsuleFill" : "7D7D7D",
+      "color" : "7A7A7A",
+      "dark" : false,
+      "id" : "codex",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "F5F5F5",
+      "cardBackground" : "37383C",
+      "color" : "F5F5F5",
+      "dark" : true,
+      "id" : "codex",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "F5F5F5"
+    },
+    {
+      "capsuleFill" : "98999A",
+      "color" : "98999A",
+      "dark" : true,
+      "id" : "codex",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "516EFE",
+      "cardBackground" : "D8DEFF",
+      "color" : "4D6BFE",
+      "dark" : false,
+      "id" : "deepseek",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "3E56CB"
+    },
+    {
+      "capsuleFill" : "9DAEFE",
+      "color" : "9DAEFE",
+      "dark" : false,
+      "id" : "deepseek",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "516EFE",
+      "cardBackground" : "19203D",
+      "color" : "4D6BFE",
+      "dark" : true,
+      "id" : "deepseek",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "6881FE"
+    },
+    {
+      "capsuleFill" : "3446A0",
+      "color" : "3446A0",
+      "dark" : true,
+      "id" : "deepseek",
+      "onColor" : "FBF6EE",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "2D2A7A",
+      "cardBackground" : "D1D0E2",
+      "color" : "2D2A7A",
+      "dark" : false,
+      "id" : "openrouter",
+      "onColor" : "FBF6EE",
+      "shade" : "full",
+      "text" : "2D2A7A"
+    },
+    {
+      "capsuleFill" : "8C8AB6",
+      "color" : "8C8AB6",
+      "dark" : false,
+      "id" : "openrouter",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "9685FF",
+      "cardBackground" : "26243D",
+      "color" : "9685FF",
+      "dark" : true,
+      "id" : "openrouter",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "9685FF"
+    },
+    {
+      "capsuleFill" : "6056A1",
+      "color" : "6056A1",
+      "dark" : true,
+      "id" : "openrouter",
+      "onColor" : "FBF6EE",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "8454DC",
+      "cardBackground" : "E5DAF9",
+      "color" : "8957E5",
+      "dark" : false,
+      "id" : "copilot",
+      "onColor" : "FBF6EE",
+      "shade" : "full",
+      "text" : "6E46B7"
+    },
+    {
+      "capsuleFill" : "BEA3F1",
+      "color" : "BEA3F1",
+      "dark" : false,
+      "id" : "copilot",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "8454DC",
+      "cardBackground" : "241C39",
+      "color" : "8957E5",
+      "dark" : true,
+      "id" : "copilot",
+      "onColor" : "FBF6EE",
+      "shade" : "full",
+      "text" : "9B70E9"
+    },
+    {
+      "capsuleFill" : "583A91",
+      "color" : "583A91",
+      "dark" : true,
+      "id" : "copilot",
+      "onColor" : "FBF6EE",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "1C2541",
+      "cardBackground" : "CDCFD5",
+      "color" : "1C2541",
+      "dark" : false,
+      "id" : "moonshot",
+      "onColor" : "FBF6EE",
+      "shade" : "full",
+      "text" : "1C2541"
+    },
+    {
+      "capsuleFill" : "828797",
+      "color" : "828797",
+      "dark" : false,
+      "id" : "moonshot",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "B0BEFE",
+      "cardBackground" : "2B2E3D",
+      "color" : "B0BEFE",
+      "dark" : true,
+      "id" : "moonshot",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "B0BEFE"
+    },
+    {
+      "capsuleFill" : "727BA2",
+      "color" : "6F78A0",
+      "dark" : true,
+      "id" : "moonshot",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "3F342C",
+      "cardBackground" : "D5D2D1",
+      "color" : "3F342C",
+      "dark" : false,
+      "id" : "xai",
+      "onColor" : "FBF6EE",
+      "shade" : "full",
+      "text" : "3F342C"
+    },
+    {
+      "capsuleFill" : "958F8B",
+      "color" : "958F8B",
+      "dark" : false,
+      "id" : "xai",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "E4B693",
+      "cardBackground" : "352D2A",
+      "color" : "E4B693",
+      "dark" : true,
+      "id" : "xai",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "E4B693"
+    },
+    {
+      "capsuleFill" : "917663",
+      "color" : "8F7360",
+      "dark" : true,
+      "id" : "xai",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "7D8796",
+      "cardBackground" : "E2E5E8",
+      "color" : "7D8796",
+      "dark" : false,
+      "extraIndex" : 0,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "5E6571"
+    },
+    {
+      "capsuleFill" : "B8BDC5",
+      "color" : "B8BDC5",
+      "dark" : false,
+      "extraIndex" : 0,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "7D8796",
+      "cardBackground" : "22252B",
+      "color" : "7D8796",
+      "dark" : true,
+      "extraIndex" : 0,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "848D9B"
+    },
+    {
+      "capsuleFill" : "515762",
+      "color" : "515762",
+      "dark" : true,
+      "extraIndex" : 0,
+      "id" : "other",
+      "onColor" : "FBF6EE",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "4F9A8A",
+      "cardBackground" : "D8E9E5",
+      "color" : "4F9A8A",
+      "dark" : false,
+      "extraIndex" : 1,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "376C61"
+    },
+    {
+      "capsuleFill" : "9EC7BF",
+      "color" : "9EC7BF",
+      "dark" : false,
+      "extraIndex" : 1,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "4F9A8A",
+      "cardBackground" : "1A2828",
+      "color" : "4F9A8A",
+      "dark" : true,
+      "extraIndex" : 1,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "4F9A8A"
+    },
+    {
+      "capsuleFill" : "35625A",
+      "color" : "35625A",
+      "dark" : true,
+      "extraIndex" : 1,
+      "id" : "other",
+      "onColor" : "FBF6EE",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "4F9A8A",
+      "cardBackground" : "D8E9E5",
+      "color" : "4F9A8A",
+      "dark" : false,
+      "extraIndex" : 2,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "376C61"
+    },
+    {
+      "capsuleFill" : "9EC7BF",
+      "color" : "9EC7BF",
+      "dark" : false,
+      "extraIndex" : 2,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "4F9A8A",
+      "cardBackground" : "1A2828",
+      "color" : "4F9A8A",
+      "dark" : true,
+      "extraIndex" : 2,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "4F9A8A"
+    },
+    {
+      "capsuleFill" : "35625A",
+      "color" : "35625A",
+      "dark" : true,
+      "extraIndex" : 2,
+      "id" : "other",
+      "onColor" : "FBF6EE",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "4F9A8A",
+      "cardBackground" : "D8E9E5",
+      "color" : "4F9A8A",
+      "dark" : false,
+      "extraIndex" : 7,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "376C61"
+    },
+    {
+      "capsuleFill" : "9EC7BF",
+      "color" : "9EC7BF",
+      "dark" : false,
+      "extraIndex" : 7,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "light"
+    },
+    {
+      "capsuleFill" : "4F9A8A",
+      "cardBackground" : "1A2828",
+      "color" : "4F9A8A",
+      "dark" : true,
+      "extraIndex" : 7,
+      "id" : "other",
+      "onColor" : "0E0F13",
+      "shade" : "full",
+      "text" : "4F9A8A"
+    },
+    {
+      "capsuleFill" : "35625A",
+      "color" : "35625A",
+      "dark" : true,
+      "extraIndex" : 7,
+      "id" : "other",
+      "onColor" : "FBF6EE",
+      "shade" : "light"
+    }
+  ],
+  "note" : "Generated from the Swift BrandPalette; Swift and Kotlin tests must both reproduce it (each 8-bit channel within 1)."
+}

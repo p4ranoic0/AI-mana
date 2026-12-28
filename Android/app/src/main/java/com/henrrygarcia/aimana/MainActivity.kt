@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,11 +81,6 @@ private val Context.prefs by preferencesDataStore("settings")
 private val URI_KEY = stringPreferencesKey("relay_uri")
 private val MODE_KEY = stringPreferencesKey("display_mode")
 private val THEME_KEY = stringPreferencesKey("theme")
-private val Coral = Color(0xFFE17865)
-private val Ink = ContrastPalette.lightText
-private val Cream = ContrastPalette.lightCanvas
-private val Muted = ContrastPalette.lightMuted
-private val Mint = Color(0xFF72AA90)
 
 data class AppState(val relay: RelayEnvelope? = null, val uri: String? = null, val fileName: String? = null,
     val mode: UsageDisplayMode = UsageDisplayMode.USED, val theme: String = "system", val demo: Boolean = false,
@@ -267,6 +263,8 @@ class AppModel(private val context: Context, demo: Boolean): ViewModel() {
         _state.value.uri?.let { runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(it), Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
         context.prefs.edit { it.remove(URI_KEY) }
         _state.value = _state.value.copy(uri = null, relay = null, fileError = false, fileName = null)
+        // Direct readings (this phone's sign-ins, API keys) do not depend on the file: bring them back now, as select() does.
+        refresh()
     } }
     fun mode(mode: UsageDisplayMode) { viewModelScope.launch { context.prefs.edit { it[MODE_KEY] = mode.name.lowercase() }; _state.value = _state.value.copy(mode = mode) } }
     fun theme(theme: String) { viewModelScope.launch { context.prefs.edit { it[THEME_KEY] = theme }; _state.value = _state.value.copy(theme = theme) } }
@@ -288,36 +286,37 @@ class MainActivity: ComponentActivity() {
 @Composable private fun App(model: AppModel) {
     val state by model.state.collectAsStateWithLifecycle()
     val dark = when (state.theme) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
-    val background = if (dark) ContrastPalette.darkCanvas else Cream
-    val surface = if (dark) ContrastPalette.darkCard else ContrastPalette.lightCard
-    val text = if (dark) ContrastPalette.darkText else Ink
-    val scheme = if (dark) darkColorScheme(primary = Coral, background = background, surface = surface, onSurface = text, onBackground = text, secondaryContainer = Coral.copy(alpha = 0.18f), onSecondaryContainer = text, onPrimary = Color.White, onSurfaceVariant = ContrastPalette.darkMuted, outline = Color(0xFF777D76))
-                 else lightColorScheme(primary = Coral, background = background, surface = surface, onSurface = text, onBackground = text, secondaryContainer = Coral.copy(alpha = 0.18f), onSecondaryContainer = text, onPrimary = Color.White, onSurfaceVariant = Muted, outline = Muted.copy(alpha = 0.5f))
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.select(uri) }
     val choose = { picker.launch(arrayOf("application/json", "*/*")) }
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val activity = LocalActivity.current
-    val initialRoute = remember { when (activity?.intent?.getStringExtra("open_screen")) {
-        "costs" -> "costs"
-        "detail" -> "detail/${activity.intent.getStringExtra("provider") ?: "claude"}"
-        else -> "home"
-    } }
+    // A widget's screen opens once, on top of Home (so Back returns to Home). Saved: rotation or recreation must not reopen it.
+    var pendingRoute by rememberSaveable {
+        mutableStateOf(initialRoute(activity?.intent?.getStringExtra("open_screen"), activity?.intent?.getStringExtra("provider")))
+    }
     SideEffect {
         activity?.let { WindowInsetsControllerCompat(it.window, it.window.decorView).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
         } }
     }
-    MaterialTheme(colorScheme = scheme) {
-        Scaffold(containerColor = background, bottomBar = {
-            AppBottomBar(route = route, navigate = { destination ->
-                nav.navigate(destination) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true }
-            }, refresh = model::refresh)
+    val goToTab: (String) -> Unit = { destination ->
+        // Home is the root: go back to it instead of restoring a saved Detail. Costs and Settings keep their state.
+        if (destination == "home") nav.popBackStack("home", inclusive = false, saveState = route == "costs" || route == "settings")
+        else nav.navigate(destination) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true }
+    }
+    AimanaTheme(dark) {
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
+            AppBottomBar(route = route, navigate = goToTab)
         }) { padding ->
-            NavHost(navController = nav, startDestination = initialRoute, modifier = Modifier.padding(padding)) {
-                composable("home") { HomeScreen(state, choose, model::refresh, model::mode, { id -> nav.navigate("detail/$id") }) }
+            NavHost(navController = nav, startDestination = "home", modifier = Modifier.padding(padding)) {
+                composable("home") {
+                    // Inside Home's destination: the graph is set and Home is already on the stack under the pushed screen.
+                    LaunchedEffect(Unit) { pendingRoute?.let { pendingRoute = null; nav.navigate(it) } }
+                    HomeScreen(state, choose, model::refresh, model::mode, { id -> nav.navigate("detail/$id") }, { goToTab("settings") })
+                }
                 composable("detail/{id}") { back -> DetailScreen(state, back.arguments?.getString("id") ?: "claude", { nav.popBackStack() }) }
                 composable("costs") { CostsScreen(state) }
                 composable("settings") { SettingsScreen(state, choose, model::disconnect, model::mode, model::theme, model) }

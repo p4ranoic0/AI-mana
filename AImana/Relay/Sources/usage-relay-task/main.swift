@@ -53,6 +53,8 @@ struct RelayTaskMain {
             if data.count > 64 * 1024 { data = Data(data.suffix(64 * 1024)) }
             data.append(Data("\(Date()): \(message)\n".utf8))
             try data.write(to: file, options: .atomic)
-        } catch {}
+        } catch {
+            // Nowhere left to report it: this task has no window or console, and the log itself failed.
+        }
     }
 }

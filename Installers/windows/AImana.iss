@@ -1,6 +1,6 @@
 #define PackageDir "..\..\package"
 #ifndef AppVersion
-  #define AppVersion "1.3.0"
+  #define AppVersion "1.4.0"
 #endif
 [Setup]
 AppId={{8CE4A31D-450F-4B18-9825-C986137FB6DB}

@@ -2,6 +2,7 @@ import Foundation
 
 /// The watch's copy of the last payload from the iPhone, shared by the watch app and its complications through the
 /// App Group (Application Support when the group is unavailable, e.g. unsigned simulator builds).
+// `lock` serializes file reads and writes; `fileURL` is immutable.
 public final class WatchPayloadStore: @unchecked Sendable {
     public static let fileName = "watch-payload.json"
     private let fileURL: URL

@@ -8,7 +8,7 @@ import java.time.Instant
 import kotlin.system.exitProcess
 import kotlinx.coroutines.runBlocking
 
-const val APP_VERSION = "1.3.0"
+const val APP_VERSION = "1.4.0"
 
 fun main(args: Array<String>) {
     if ("--version" in args) {

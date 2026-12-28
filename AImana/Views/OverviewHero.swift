@@ -33,7 +33,7 @@ struct OverviewHero: View {
         }
         .padding(SoftTheme.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .softSurface(tint: SoftTheme.peach)
+        .softSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilitySummary)
     }
@@ -43,20 +43,6 @@ struct OverviewHero: View {
             ForEach(Array(summary.lanes.enumerated()), id: \.element.id) { index, lane in
                 OverviewRingLane(lane: lane, diameter: max(48, ringSize - CGFloat(index) * 25))
             }
-            VStack(spacing: 0) {
-                Text(UsageFormatter.percentText(summary.highlighted.displayPercent))
-                    .softText(.headline).fontWeight(.bold)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .contentTransition(reduceMotion ? .identity : .numericText())
-                    .animation(reduceMotion ? nil : .smooth, value: summary.highlighted.displayPercent)
-                Text(summary.mode.caption)
-                    .softText(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            // Keep the figure inside the hole left by the four lanes instead of touching the inner ring.
-            .frame(width: max(44, ringSize - 4 * 25 - 14))
         }
         .frame(width: ringSize, height: ringSize)
         .accessibilityHidden(true)
@@ -65,8 +51,22 @@ struct OverviewHero: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: SoftTheme.Space.sm) {
             Text(AppStrings.text(summary.mode == .used ? "Highest right now" : "Lowest remaining"))
-                .softText(.body)
+                .softText(.caption)
                 .foregroundStyle(.secondary)
+            // The figure sits beside the rings, not in their hole: the hole is too narrow for metric size (spec 8.6).
+            HStack(alignment: .firstTextBaseline, spacing: SoftTheme.Space.xs) {
+                Text(UsageFormatter.percentText(summary.highlighted.displayPercent))
+                    .softText(.metric)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .contentTransition(reduceMotion ? .identity : .numericText())
+                    .animation(reduceMotion ? nil : .smooth, value: summary.highlighted.displayPercent)
+                Text(summary.mode.caption)
+                    .softText(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
             Text("\(shortName(summary.highlighted.providerID, fallback: summary.highlighted.providerName)) \(kindName(summary.highlighted.window.kind))")
                 .softText(.headline)
                 .fixedSize(horizontal: false, vertical: true)
@@ -84,16 +84,16 @@ struct OverviewHero: View {
                     // Window length instead of "wk": "5 h" and "7 d" read the same in every language.
                     HStack(spacing: SoftTheme.Space.xs) {
                         Text(verbatim: shortName(lane.providerID, fallback: lane.providerName)).fontWeight(.semibold)
-                        Text(verbatim: windowLength(lane.window)).foregroundStyle(SoftTheme.ink.opacity(0.6))
+                        Text(verbatim: windowLength(lane.window)).opacity(0.7)
                         Spacer(minLength: 2)
                         Text(UsageFormatter.percentText(lane.displayPercent)).fontWeight(.bold).monospacedDigit()
                     }
                         .softText(.caption)
                         .lineLimit(1).minimumScaleFactor(0.8)
-                        .foregroundStyle(SoftTheme.ink)
+                        .foregroundStyle(SoftTheme.laneCapsuleText(providerID: lane.providerID, kind: lane.window.kind))
                         .padding(.horizontal, SoftTheme.Space.sm).padding(.vertical, SoftTheme.Space.xs)
                         .frame(maxWidth: .infinity)
-                        .background(SoftTheme.laneTint(providerID: lane.providerID, kind: lane.window.kind),
+                        .background(SoftTheme.laneCapsule(providerID: lane.providerID, kind: lane.window.kind),
                                     in: Capsule())
                 }
             }

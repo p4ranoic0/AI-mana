@@ -30,7 +30,6 @@ targets:
       - App
       - Views
       - ViewModels
-      - AImanaCore/Sources/AImanaSignIn  # compiled into the app (and the widget); the Mac uses the Providers folder
       - Intents   # shared with UsageWidget: Siri/Shortcuts intents, the widgets' refresh button, the control
       - Assets.xcassets
       - path: Resources
@@ -39,6 +38,8 @@ targets:
       - package: AImanaCore
       - target: UsageWidget
       - target: AImanaWatch   # embedded under Watch/ in the iOS app
+      - package: AImanaCore
+        product: AImanaSignIn
     entitlements:
       path: App/AImana.entitlements
       properties:
@@ -85,9 +86,10 @@ targets:
     sources:
       - Widgets
       - Intents
-      - AImanaCore/Sources/AImanaSignIn
     dependencies:
       - package: AImanaCore
+      - package: AImanaCore
+        product: AImanaSignIn
     entitlements:
       path: Widgets/UsageWidget.entitlements
       properties:
@@ -136,7 +138,7 @@ targets:
         CFBundleDisplayName: "AI·mana"
         AImanaBundlePrefix: $(AIMANA_BUNDLE_PREFIX)
         AImanaExtraProviderIDs: $(AIMANA_EXTRA_PROVIDER_IDS)
-        CFBundleShortVersionString: "1.3.0"
+        CFBundleShortVersionString: "1.4.0"
         CFBundleVersion: "1"
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.developer-tools
@@ -219,6 +221,38 @@ targets:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
         Release:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
+  AImanaTests:
+    type: bundle.unit-test
+    configFiles:
+      Debug: Config/Identity.xcconfig
+      Release: Config/Identity.xcconfig
+    platform: iOS
+    sources:
+      - AppTests   # unit tests hosted in the app: view models and other app-layer logic
+    dependencies:
+      - target: AImana
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(AIMANA_BUNDLE_PREFIX).aimana.tests
+        GENERATE_INFOPLIST_FILE: YES
+  AImanaMacTests:
+    type: bundle.unit-test
+    configFiles:
+      Debug: Config/Identity.xcconfig
+      Release: Config/Identity.xcconfig
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - MacTests   # unit tests hosted in the menu bar app: the relay controller and other Mac app-layer logic
+    dependencies:
+      - target: AImanaMac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(AIMANA_BUNDLE_PREFIX).aimana.mac.tests
+        GENERATE_INFOPLIST_FILE: YES
+        # The Mac app's product is named AImana (so is its module), not the target name XcodeGen would assume.
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/AImana.app/Contents/MacOS/AImana
+        BUNDLE_LOADER: $(TEST_HOST)
   AImanaUITests:
     type: bundle.ui-testing
     configFiles:
@@ -244,6 +278,12 @@ schemes:
       config: Debug
     test:
       config: Debug
+      targets:
+        - AImanaTests
+        - AImanaUITests
+      # The unit tests' host app starts on demo data: no App Group lock, no real snapshot or history.
+      commandLineArguments:
+        "-demo": true
     profile:
       config: Release
     analyze:
@@ -267,6 +307,13 @@ schemes:
       commandLineArguments:
         "-AImanaOutputPath /tmp/AImana-debug/usage-relay.json": false
         "-AImanaStateDir /tmp/AImana-debug/state": false
+    test:
+      config: Debug
+      targets:
+        - AImanaMacTests
+      # The unit tests' host app starts on demo data: no relay loop, no file watcher, no real files.
+      commandLineArguments:
+        "-demo": true
     profile:
       config: Release
     archive:

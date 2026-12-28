@@ -4,7 +4,6 @@ import UIKit
 
 struct DashboardView: View {
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Regular width (iPad full screen, wide Split View / Stage Manager windows): cards go into a grid.
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State var model: DashboardViewModel
@@ -13,13 +12,11 @@ struct DashboardView: View {
     @State private var mode = DisplayPreferences.mode()
     @State private var style = DisplayPreferences.style()
     @State private var theme = AppearancePreferences.theme()
-    @State private var accent = AppearancePreferences.accent()
     /// Debug aid: `-open-detail claude` pushes that provider's detail screen at launch.
     @State private var detailID: String?
     /// False until the user picks the file published by their computer; the dashboard then shows the setup card.
     @State private var relayConnected = Self.isRelayConnected
     @State private var settingsDetent: PresentationDetent = .medium
-    @State private var bottomBarHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -27,24 +24,23 @@ struct DashboardView: View {
                 if page == .dashboard {
                     dashboard
                 } else {
-                    CostsView(usages: model.states.compactMap(\.usage), bottomBarHeight: bottomBarHeight)
+                    CostsView(usages: model.states.compactMap(\.usage))
                         .refreshable { await model.refresh() }
                 }
             }
             .background(SoftTheme.canvas(scheme))
             // The inset reserves the full bar height; spacing keeps the final card clear when scrolled to its end.
             .safeAreaInset(edge: .bottom, spacing: SoftTheme.Space.lg) {
-                SoftBottomBar(page: $page, settingsPresented: showSettings, isRefreshing: model.isRefreshing,
-                              refresh: { Task { await model.refresh() } },
-                              settings: { showSettings = true })
+                SoftBottomBar(page: $page, settingsPresented: showSettings, settings: { showSettings = true })
                     // On a wide window the floating bar keeps its iPhone proportions instead of spanning the width.
                     .frame(maxWidth: isRegular ? AdaptiveLayout.bottomBarMaxWidth + 2 * SoftTheme.cardPadding
                                                : .infinity)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomBarHeight = $0 }
+                    .frame(maxWidth: .infinity)
+                    .background { bottomFade }
             }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showSettings, onDismiss: { relayConnected = Self.isRelayConnected }) {
-                SettingsView(mode: $mode, style: $style, theme: $theme, accent: $accent) {
+                SettingsView(mode: $mode, style: $style, theme: $theme) {
                     Task { await model.refresh() }
                 }
                 .presentationDetents([.medium, .large], selection: $settingsDetent)
@@ -60,17 +56,20 @@ struct DashboardView: View {
                 RefreshService.reloadWidgets()
             }
             .onChange(of: theme) { _, value in AppearancePreferences.setTheme(value) }
-            .onChange(of: accent) { _, value in
-                AppearancePreferences.setAccent(value)
-                RefreshService.reloadWidgets()
-            }
             .sensoryFeedback(.selection, trigger: mode)
             .sensoryFeedback(.selection, trigger: style)
             .sensoryFeedback(.success, trigger: model.successfulRefreshCount)
             .sensoryFeedback(.warning, trigger: model.warningTransitionCount)
             .navigationDestination(item: $detailID) { id in
-                if let usage = model.states.first(where: { $0.providerID == id })?.usage {
+                if let state = model.states.first(where: { $0.providerID == id }), let usage = state.usage {
                     ProviderDetailView(usage: usage, mode: mode)
+                } else {
+                    ContentUnavailableView {
+                        Label(AppStrings.text("No usage data"), systemImage: "chart.bar.xaxis")
+                    } description: {
+                        Text(model.states.first(where: { $0.providerID == id })?.displayName ?? id)
+                    }
+                    .background(SoftTheme.canvas(scheme))
                 }
             }
             .task {
@@ -85,7 +84,7 @@ struct DashboardView: View {
             }
         }
         .fontDesign(.rounded)
-        .tint(accent.color)
+        .tint(SoftTheme.neutralAccent)
         .preferredColorScheme(theme.colorScheme)
     }
 
@@ -108,10 +107,8 @@ struct DashboardView: View {
                             Task { await model.refresh() }
                         }
                     } else if model.states.isEmpty && !model.hasLoaded {
-                        ProgressView("Loading usage…")
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, SoftTheme.Space.xxl)
-                    } else if model.states.allSatisfy({ $0.usage == nil }) {
+                        loadingPlaceholder
+                    } else if !Self.showsCards(model.states) {
                         if relayConnected {
                             emptyState
                         } else {
@@ -139,7 +136,7 @@ struct DashboardView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, SoftTheme.cardPadding)
                 .padding(.top, SoftTheme.Space.xl)
-                .padding(.bottom, SoftTheme.Space.xl + bottomBarHeight + SoftTheme.Space.lg)
+                .padding(.bottom, SoftTheme.Space.xl)
                 .id("dashboard-content")
             }
             .background(SoftTheme.canvas(scheme))
@@ -154,13 +151,56 @@ struct DashboardView: View {
 
     private var isRegular: Bool { sizeClass == .regular }
 
+    enum CardKind { case data, error, hidden }
+
+    /// Any provider that failed without data keeps its card with the error, instead of vanishing from the dashboard.
+    /// A missing relay file is the exception: the screen-level empty state already explains it once.
+    static func cardKind(for state: ProviderState) -> CardKind {
+        if state.usage != nil { return .data }
+        if let error = state.error, error != .relayUnavailable { return .error }
+        return .hidden
+    }
+
+    /// False sends the screen to the empty state or the relay setup card.
+    static func showsCards(_ states: [ProviderState]) -> Bool { states.contains { cardKind(for: $0) != .hidden } }
+
+    /// Two demo cards greyed out with the real layout, so the first load does not jump.
+    private var loadingPlaceholder: some View {
+        VStack(spacing: SoftTheme.Space.lg) {
+            ForEach(DemoProviders.usage().prefix(2)) { usage in
+                UsageCard(state: ProviderState(providerID: usage.providerID, displayName: usage.providerName,
+                                               usage: usage, error: nil),
+                          mode: mode, style: style, showChevron: false)
+            }
+        }
+        .redacted(reason: .placeholder)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(AppStrings.text("Loading usage…"))
+    }
+
+    /// Canvas strip behind the floating bar, fading in over 16 pt, so nothing scrolls legibly under it.
+    private var bottomFade: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [SoftTheme.canvas(scheme).opacity(0), SoftTheme.canvas(scheme)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: SoftTheme.Space.lg)
+            SoftTheme.canvas(scheme)
+        }
+        .padding(.top, -SoftTheme.Space.lg)
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     @ViewBuilder
     private func providerCard(_ state: ProviderState) -> some View {
-        let animationsEnabled = !reduceMotion
-        if state.usage == nil, state.error != nil, APIKeyProvider.isAPIKeyProvider(state.providerID) {
-            // A rejected or revoked key leaves no data; show the card with its error instead of
-            // dropping the provider silently.
-            UsageCard(state: state, mode: mode, style: style, showChevron: false)
+        if Self.cardKind(for: state) == .error {
+            // A rejected key, an expired sign-in or a network failure leaves no data; show the card with its error
+            // instead of dropping the provider silently.
+            UsageCard(state: state, mode: mode, style: style, showChevron: false,
+                      openSettings: { showSettings = true },
+                      retry: { Task { await model.refresh() } })
         } else if let usage = state.usage {
             NavigationLink {
                 ProviderDetailView(usage: usage, mode: mode)
@@ -180,10 +220,6 @@ struct DashboardView: View {
                 UsageCard(state: state, mode: mode, style: style, showChevron: false)
                     .frame(width: 330)
             }
-            .scrollTransition(.animated, axis: .vertical) { content, phase in
-                content.opacity(!animationsEnabled || phase.isIdentity ? 1 : 0.82)
-                    .scaleEffect(!animationsEnabled || phase.isIdentity ? 1 : 0.98)
-            }
         }
     }
 
@@ -198,17 +234,25 @@ struct DashboardView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Menu {
-                Picker("Mode", selection: $mode) {
-                    ForEach(DisplayMode.allCases) { Text($0.title).tag($0) }
+            HStack(spacing: SoftTheme.Space.sm) {
+                Button { Task { await model.refresh() } } label: {
+                    Group {
+                        if model.isRefreshing { ProgressView() } else { Image(systemName: "arrow.clockwise") }
+                    }
+                    .headerIcon(scheme)
                 }
-                Picker("Visual Style", selection: $style) {
-                    ForEach(DisplayStyle.allCases) { Text($0.title).tag($0) }
+                .disabled(model.isRefreshing)
+                .accessibilityLabel("Refresh usage")
+                Menu {
+                    Picker("Visual Style", selection: $style) {
+                        ForEach(DisplayStyle.allCases) { Text($0.title).tag($0) }
+                    }
+                } label: {
+                    Image(systemName: "slider.horizontal.3").headerIcon(scheme)
                 }
-            } label: {
-                Text("Display").softText(.caption).fontWeight(.semibold)
+                .accessibilityLabel("Quick display options")
             }
-            .accessibilityLabel("Quick display options")
+            .foregroundStyle(.primary)
         }
         .padding(.bottom, SoftTheme.Space.md)
     }
@@ -229,5 +273,15 @@ struct DashboardView: View {
                 .buttonStyle(.borderedProminent)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+private extension View {
+    /// 44 pt round header button: the touch target Apple asks for, with a neutral fill so it reads as a control.
+    func headerIcon(_ scheme: ColorScheme) -> some View {
+        font(.body.weight(.semibold))
+            .frame(width: 44, height: 44)
+            .background(SoftTheme.rowFill(scheme), in: Circle())
+            .contentShape(Circle())
     }
 }

@@ -11,12 +11,12 @@ const links = {
 const copy = {
   en: {
     skip: 'Skip to content', install: 'Install AI·mana', back: 'All devices', language: 'Language',
-    heroTag: 'A simple path from download to your first numbers', hero: 'Your AI coding quotas, on your phone.',
+    hero: 'Your AI coding quotas, on your phone.',
     intro: 'AI·mana shows your Claude Code and Codex usage, reset times and estimated costs in one calm place.',
     choose: 'Choose where to start', selected: 'Suggested for your device', phone: '1. Your phone', computer: '2. Your computer',
     phoneDescription: 'Install the app, then choose the relay file your computer shares.',
     computerDescription: 'Publish your usage to a folder your phone can open.',
-    screenshots: 'A look at AI·mana', light: 'Dashboard in light mode', dark: 'Dashboard in dark mode', detail: 'Usage detail', macShot: 'Mac menu bar app',
+    screenshots: 'A look at AI·mana', light: 'Dashboard in light mode', dark: 'Dashboard in dark mode', detail: 'Usage detail', costs: 'API-equivalent cost estimates', macShot: 'Mac menu bar app',
     platform: { android: 'Android', ios: 'iPhone / iPad', windows: 'Windows', mac: 'macOS', linux: 'Linux' },
     open: 'Open guide', download: 'Download', releases: 'See Linux releases',
     iosNote: 'Not in the App Store yet — build it with Xcode on a Mac.', iosGuide: 'Read the Xcode guide',
@@ -54,17 +54,16 @@ const copy = {
     setup: 'Check or repeat setup', setupText: {windows: 'Open “AI·mana — check setup” in Start, or rerun AImana-Setup.exe.', mac: 'Open AI·mana in the menu bar and check its settings and iCloud Drive.', linux: 'Run usage-relay doctor; rerun usage-relay setup --output with your synced folder.', android: 'Reopen the APK to install again; choose the relay file in Settings.', ios: 'Run the app again from Xcode; choose the relay file in Settings.'},
     privacy: 'No AI·mana server, analytics or cookies. Your relay file stays in your chosen cloud folder. Direct access is optional and off by default.', mit: 'MIT license', support: 'Support on Ko-fi',
     needed: 'For coding quotas, your computer publishes a relay file. On iPhone, Android, Mac, Windows and Linux you can turn on direct access instead (optional, off by default).', computerGuide: 'Set up your computer', phoneGuide: 'Set up your phone',
-    deviceLabel: 'Device guides', copy: 'Copy command', copied: 'Copied',
-    mockTitle: {windows:'SmartScreen prompt illustration', mac:'Privacy & Security prompt illustration', android:'Android install permission illustration', linux:'Terminal illustration', ios:'Xcode illustration'}
+    copy: 'Copy command', copied: 'Copied', copyFailed: 'Copy failed: select the command'
   },
   es: {
     skip: 'Saltar al contenido', install: 'Instalar AI·mana', back: 'Todos los dispositivos', language: 'Idioma',
-    heroTag: 'Del primer paso a tus números, sin complicaciones', hero: 'Tus cuotas de programación con IA, en tu teléfono.',
+    hero: 'Tus cuotas de programación con IA, en tu teléfono.',
     intro: 'AI·mana muestra el uso de Claude Code y Codex, los reinicios y los costos estimados en un solo lugar.',
     choose: 'Elige por dónde empezar', selected: 'Sugerido para tu dispositivo', phone: '1. Tu teléfono', computer: '2. Tu computadora',
     phoneDescription: 'Instala la app y elige el archivo relay que comparte tu computadora.',
     computerDescription: 'Publica tu uso en una carpeta que tu teléfono pueda abrir.',
-    screenshots: 'Así se ve AI·mana', light: 'Panel en modo claro', dark: 'Panel en modo oscuro', detail: 'Detalle del uso', macShot: 'App de la barra de menús de Mac',
+    screenshots: 'Así se ve AI·mana', light: 'Panel en modo claro', dark: 'Panel en modo oscuro', detail: 'Detalle del uso', costs: 'Costo estimado a precios de API', macShot: 'App de la barra de menús de Mac',
     platform: { android: 'Android', ios: 'iPhone / iPad', windows: 'Windows', mac: 'macOS', linux: 'Linux' },
     open: 'Abrir guía', download: 'Descargar', releases: 'Ver versiones para Linux',
     iosNote: 'Todavía no está en App Store: compílala con Xcode en una Mac.', iosGuide: 'Leer la guía de Xcode',
@@ -102,8 +101,7 @@ const copy = {
     setup: 'Revisa o repite la configuración', setupText: {windows: 'Abre «AI·mana — check setup» en Inicio, o vuelve a ejecutar AImana-Setup.exe.', mac: 'Abre AI·mana en la barra de menús y revisa sus ajustes e iCloud Drive.', linux: 'Ejecuta usage-relay doctor; repite usage-relay setup --output con tu carpeta sincronizada.', android: 'Abre de nuevo el APK; elige el archivo relay en Ajustes.', ios: 'Vuelve a ejecutar la app desde Xcode; elige el archivo relay en Ajustes.'},
     privacy: 'Sin servidor de AI·mana, analítica ni cookies. El archivo relay queda en la carpeta en la nube que elegiste. El acceso directo es opcional y viene desactivado.', mit: 'Licencia MIT', support: 'Apoyar en Ko-fi',
     needed: 'Para ver cuotas de programación, tu computadora publica un archivo relay. En iPhone, Android, Mac, Windows y Linux puedes activar el acceso directo en su lugar (opcional, desactivado por defecto).', computerGuide: 'Configurar mi computadora', phoneGuide: 'Configurar mi teléfono',
-    deviceLabel: 'Guías por dispositivo', copy: 'Copiar comando', copied: 'Copiado',
-    mockTitle: {windows:'Ilustración del aviso SmartScreen', mac:'Ilustración de Privacidad y seguridad', android:'Ilustración del permiso de instalación', linux:'Ilustración de Terminal', ios:'Ilustración de Xcode'}
+    copy: 'Copiar comando', copied: 'Copiado', copyFailed: 'No se pudo copiar: selecciona el comando'
   }
 };
 const params = new URLSearchParams(location.search);
@@ -116,7 +114,7 @@ const t = copy[language];
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const page = (name = null, lang = language) => `?${new URLSearchParams({...name ? {platform: name} : {}, lang})}`;
 function card(name, index) {
-  return `<a class="device ${name === system ? 'suggested' : ''}" href="${page(name)}"><span class="device-index">${index}</span><span><strong>${esc(t.platform[name])}</strong>${name === system ? `<small>${esc(t.selected)}</small>` : ''}</span><span aria-hidden="true">↗</span></a>`;
+  return `<a class="device ${name === system ? 'suggested' : ''}" href="${page(name)}"><span class="device-index">${index}</span><span><strong>${esc(t.platform[name])}</strong>${name === system ? `<small>${esc(t.selected)}</small>` : ''}</span></a>`;
 }
 function illustration(kind, label, name) {
   if (kind === 'phone') {
@@ -124,21 +122,21 @@ function illustration(kind, label, name) {
     const shot = `assets/relay-${device}-${language}`;
     return `<figure class="visual visual-phone ${device === 'ios' ? 'visual-ios' : ''}"><picture><source media="(prefers-color-scheme: dark)" srcset="${shot}-dark.png"><img src="${shot}-light.png" alt="${esc(label)}" loading="lazy"></picture><figcaption>${esc(label)}</figcaption></figure>`;
   }
-  if (kind === 'security') return `<figure class="visual visual-prompt" role="img" aria-label="${esc(t.mockTitle[name])}"><div class="mock-title">${esc(t.mockTitle[name])}</div><div class="mock-rule"></div><div class="mock-message">${esc(label)}</div><div class="mock-button">${esc(label)}</div><figcaption>${esc(label)}</figcaption></figure>`;
+  if (kind === 'security') return `<div class="visual visual-prompt"><strong>${esc(label)}</strong></div>`;
   return `<figure class="visual visual-file" role="img" aria-label="${esc(label)}"><div class="file-symbol" aria-hidden="true">${kind === 'command' ? '›_' : '↓'}</div><strong>${esc(label)}</strong><figcaption>${esc(label)}</figcaption></figure>`;
 }
 function stepMarkup(name, step, i) {
   return `<li class="step"><div class="step-copy"><span class="step-number">${esc(t.step)} ${i + 1}</span><h3>${esc(step[0])}</h3><p>${esc(step[1])}</p></div>${illustration(step[3], step[2], name)}</li>`;
 }
 function home() {
-  return `<section class="hero"><div class="hero-copy"><span class="eyebrow">${esc(t.heroTag)}</span><h1>${esc(t.hero)}</h1><p>${esc(t.intro)}</p><a class="primary" href="#choose">${esc(t.choose)} <span aria-hidden="true">↓</span></a></div><div class="hero-images"><img src="assets/dashboard-light.png" alt="${esc(t.light)}"><img src="assets/dashboard-dark.png" alt="${esc(t.dark)}"></div></section>
+  return `<section class="hero"><div class="hero-copy"><h1>${esc(t.hero)}</h1><p>${esc(t.intro)}</p><a class="primary" href="#choose">${esc(t.choose)}</a></div><div class="hero-images"><img src="assets/dashboard-light.png" alt="${esc(t.light)}"><img src="assets/dashboard-dark.png" alt="${esc(t.dark)}"></div></section>
     <section id="choose" class="choices"><h2>${esc(t.choose)}</h2><div class="choice-grid"><div class="choice"><h3>${esc(t.phone)}</h3><p>${esc(t.phoneDescription)}</p>${card('android', '01')}${card('ios', '02')}</div><div class="choice"><h3>${esc(t.computer)}</h3><p>${esc(t.computerDescription)}</p>${card('windows', '01')}${card('mac', '02')}${card('linux', '03')}</div></div></section>
-    <section class="gallery"><h2>${esc(t.screenshots)}</h2><div class="gallery-grid"><figure><img src="assets/detail.png" alt="${esc(t.detail)}" loading="lazy"><figcaption>${esc(t.detail)}</figcaption></figure><figure><img src="assets/mac-menu.png" alt="${esc(t.macShot)}" loading="lazy"><figcaption>${esc(t.macShot)}</figcaption></figure></div></section>`;
+    <section class="gallery"><h2>${esc(t.screenshots)}</h2><div class="gallery-grid"><figure><img src="assets/detail.png" alt="${esc(t.detail)}" loading="lazy"><figcaption>${esc(t.detail)}</figcaption></figure><figure><img src="assets/costs.png" alt="${esc(t.costs)}" loading="lazy"><figcaption>${esc(t.costs)}</figcaption></figure><figure><img src="assets/mac-menu.png" alt="${esc(t.macShot)}" loading="lazy"><figcaption>${esc(t.macShot)}</figcaption></figure></div></section>`;
 }
 function guide(name) {
   const download = name === 'windows' || name === 'mac' || name === 'android';
-  const extra = name === 'ios' ? `<p class="note">${esc(t.iosNote)} <a href="${language === 'es' ? links.readmeEs : links.readme}">${esc(t.iosGuide)} ↗</a></p>` : name === 'linux' ? `<div class="command"><span>${esc(t.linuxCommand)}</span><code>brew install p4ranoic0/tap/usage-relay</code><button type="button" id="copy-command">${esc(t.copy)}</button></div><p class="note">${esc(t.linuxHint)} <a href="${links.releases}">${esc(t.releases)} ↗</a></p>` : '';
-  return `<div class="guide-head"><a href="${page()}" class="back">← ${esc(t.back)}</a><span class="eyebrow">${esc(t.deviceLabel)}</span><h1>${esc(t.platform[name])}</h1><p>${esc(t.stepsTitle)}</p>${download ? `<a class="primary" href="${links[name]}">${esc(t.download)} ${esc(t.platform[name])} ↗</a>` : ''}${extra}</div><ol class="steps">${t.steps[name].map((step, i) => stepMarkup(name, step, i)).join('')}</ol><aside class="next"><p>${esc(t.needed)}</p><a href="${page(name === 'android' || name === 'ios' ? 'mac' : 'android')}">${esc(name === 'android' || name === 'ios' ? t.computerGuide : t.phoneGuide)} →</a></aside><section class="trouble"><h2>${esc(t.trouble)}</h2><div class="trouble-grid"><article><h3>${esc(t.noNumbers)}</h3><p>${esc(t.noNumbersText)}</p></article><article><h3>${esc(t.missing)}</h3><p>${esc(t.missingText)}</p></article><article><h3>${esc(t.setup)}</h3><p>${esc(t.setupText[name])}</p></article></div></section>`;
+  const extra = name === 'ios' ? `<p class="note">${esc(t.iosNote)} <a href="${language === 'es' ? links.readmeEs : links.readme}">${esc(t.iosGuide)}</a></p>` : name === 'linux' ? `<div class="command"><span>${esc(t.linuxCommand)}</span><code>brew install p4ranoic0/tap/usage-relay</code><button type="button" id="copy-command">${esc(t.copy)}</button></div><p class="note">${esc(t.linuxHint)} <a href="${links.releases}">${esc(t.releases)}</a></p>` : '';
+  return `<div class="guide-head"><a href="${page()}" class="back">${esc(t.back)}</a><h1>${esc(t.platform[name])}</h1><p>${esc(t.stepsTitle)}</p>${download ? `<a class="primary" href="${links[name]}">${esc(t.download)} ${esc(t.platform[name])}</a>` : ''}${extra}</div><ol class="steps">${t.steps[name].map((step, i) => stepMarkup(name, step, i)).join('')}</ol><aside class="next"><p>${esc(t.needed)}</p><a href="${page(name === 'android' || name === 'ios' ? 'mac' : 'android')}">${esc(name === 'android' || name === 'ios' ? t.computerGuide : t.phoneGuide)}</a></aside><section class="trouble"><h2>${esc(t.trouble)}</h2><div class="trouble-grid"><article><h3>${esc(t.noNumbers)}</h3><p>${esc(t.noNumbersText)}</p></article><article><h3>${esc(t.missing)}</h3><p>${esc(t.missingText)}</p></article><article><h3>${esc(t.setup)}</h3><p>${esc(t.setupText[name])}</p></article></div></section>`;
 }
 function render() {
   document.documentElement.lang = language;
@@ -147,8 +145,13 @@ function render() {
   document.querySelector('meta[name="description"]').content = t.intro;
   document.querySelector('#app').innerHTML = `<header class="site-header"><a class="brand" href="${page()}"><span>AI</span>·mana</a><nav aria-label="${esc(t.language)}"><a href="${page(platform, 'en')}" lang="en" ${language === 'en' ? 'aria-current="true"' : ''}>EN</a><span aria-hidden="true">/</span><a href="${page(platform, 'es')}" lang="es" ${language === 'es' ? 'aria-current="true"' : ''}>ES</a></nav></header><main id="main">${platform ? guide(platform) : home()}</main><footer><p>${esc(t.privacy)}</p><div><a href="${links.github}">GitHub</a><a href="${links.github}/blob/main/LICENSE">${esc(t.mit)}</a><a href="${links.kofi}">${esc(t.support)}</a></div></footer>`;
   document.querySelector('#copy-command')?.addEventListener('click', async event => {
-    await navigator.clipboard.writeText("brew install p4ranoic0/tap/usage-relay");
-    event.currentTarget.textContent = t.copied;
+    const button = event.currentTarget;
+    try {
+      await navigator.clipboard.writeText("brew install p4ranoic0/tap/usage-relay");
+      button.textContent = t.copied;
+    } catch {
+      button.textContent = t.copyFailed;
+    }
   });
 }
 render();

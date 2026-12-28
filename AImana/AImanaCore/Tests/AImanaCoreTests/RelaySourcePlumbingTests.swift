@@ -103,6 +103,24 @@ private func usage(_ id: String) -> UsageInfo {
         ], providerIDs: ["claude", "codex"])
         #expect(unknown.isEmpty)
     }
+
+    /// The relay says the Mac's sign-in expired; with no phone sign-in, that must reach the alert decision.
+    @Test func relayRejectionThroughHybridReachesMacLoginAlert() async throws {
+        struct Unused: UsageProvider {
+            let id = "claude", displayName = "Claude Code"
+            func fetchUsage() async throws -> UsageInfo { throw UsageProviderError.network }
+        }
+        let data = try RelayEnvelope(generatedAt: t0, entries: [RelayEntry(providerID: "claude", usage: nil,
+                                                                          error: .unauthenticated)]).encoded()
+        let hybrid = HybridProvider(direct: Unused(),
+                                    relay: RelayProvider(id: "claude", displayName: "Claude Code", source: FixedData(data: data)),
+                                    isDirectEnabled: { false })
+        let store = SnapshotStore(fileURL: FileManager.default.temporaryDirectory
+            .appendingPathComponent("snap-\(UUID().uuidString).json"))
+        let states = await UsageService(providers: [hybrid], store: store, saveLock: testSaveLock()).refresh()
+        #expect(states.first?.error == .unauthenticated)
+        #expect(NotificationDelivery.macLogins(states, providerIDs: ["claude"]) == ["claude": .expired])
+    }
     #endif
 
     @Test func macOriginAlertNamesTheMacAndTheTool() {

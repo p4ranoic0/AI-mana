@@ -2,6 +2,7 @@ import Foundation
 
 /// The phone's own used-% history, kept next to the snapshot so burndowns and patterns work without the Mac.
 /// Named apart from the relay's `HistoryStore`, which keeps the Mac's copy.
+// `lock` serializes file reads and writes; `fileURL` is immutable.
 public final class UsageHistoryStore: @unchecked Sendable {
     private let fileURL: URL
     private let lock = NSLock()

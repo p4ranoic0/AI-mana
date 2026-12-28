@@ -27,7 +27,7 @@ struct NotificationSettingsView: View {
             } footer: {
                 Text("iOS decides how often AImana can refresh in the background, so alerts may arrive late. Opening the app checks right away.")
             }
-            .listRowBackground(SoftTheme.peach.opacity(scheme == .dark ? 0.13 : 0.20))
+            .listRowBackground(SoftTheme.rowFill(scheme))
 
             if prefs.isEnabled {
                 ForEach(Self.providers, id: \.id) { provider in
@@ -38,7 +38,7 @@ struct NotificationSettingsView: View {
                     } footer: {
                         Text("Thresholds always count used quota, whatever display mode you choose.")
                     }
-                    .listRowBackground(SoftTheme.blue.opacity(scheme == .dark ? 0.12 : 0.20))
+                    .listRowBackground(SoftTheme.rowFill(scheme))
                 }
 
                 Section {
@@ -54,7 +54,7 @@ struct NotificationSettingsView: View {
                         Text("Fast pace alerts once per window when the projection says the quota runs out before it resets. Quota available again follows windows that ran out or passed your highest threshold. Sign-in alerts cover your computer's access to Claude Code and Codex.")
                     }
                 }
-                .listRowBackground(SoftTheme.pink.opacity(scheme == .dark ? 0.12 : 0.17))
+                .listRowBackground(SoftTheme.rowFill(scheme))
 
                 Section {
                     Toggle("Daily summary", isOn: $prefs.dailySummary)
@@ -64,7 +64,7 @@ struct NotificationSettingsView: View {
                 } footer: {
                     Text("Sends the latest usage AImana knows at that time. The numbers come from the last refresh.")
                 }
-                .listRowBackground(SoftTheme.yellow.opacity(scheme == .dark ? 0.10 : 0.18))
+                .listRowBackground(SoftTheme.rowFill(scheme))
             }
         }
         .scrollContentBackground(.hidden)

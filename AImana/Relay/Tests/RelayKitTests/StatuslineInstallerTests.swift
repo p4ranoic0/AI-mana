@@ -221,6 +221,72 @@ private struct Sandbox {
     }
     #endif
 
+    /// Without a usable record, the wrapper already in settings must never become its own "previous" command.
+    @Test(arguments: [nil, "not json"])
+    func ownWrapperWithoutRecordIsNotKeptAsPrevious(record: String?) throws {
+        let box = try Sandbox()
+        try box.write("{\"statusLine\": { \"type\": \"command\", \"command\": \(jsonString(box.installer.command)) }}")
+        let recordFile = box.installer.supportDirectory.appendingPathComponent("statusline-install.json")
+        if let record {
+            try FileManager.default.createDirectory(at: box.installer.supportDirectory, withIntermediateDirectories: true)
+            try Data(record.utf8).write(to: recordFile)
+        }
+        #expect(box.installer.status() == .installed)
+        try box.installer.install()
+        let script = try String(contentsOf: box.installer.scriptFile, encoding: .utf8)
+        #expect(script.contains("previous=''"))
+        #expect(try String(contentsOf: recordFile, encoding: .utf8).contains("previousStatusLine") == false)
+        try box.installer.uninstall()
+        #expect(try box.json()["statusLine"] == nil)
+    }
+
+    /// A record left by the old bug stores our own wrapper as the previous statusline: never chain to it.
+    @Test func poisonedRecordDoesNotChainToItself() throws {
+        let box = try Sandbox()
+        let own = "{ \"type\": \"command\", \"command\": \(jsonString(box.installer.command)) }"
+        try box.write("{\"statusLine\": \(own)}")
+        try FileManager.default.createDirectory(at: box.installer.supportDirectory, withIntermediateDirectories: true)
+        let record: [String: Any] = ["command": box.installer.command, "previousStatusLine": own,
+                                     "installedAt": "2026-01-01T00:00:00Z"]
+        try JSONSerialization.data(withJSONObject: record)
+            .write(to: box.installer.supportDirectory.appendingPathComponent("statusline-install.json"))
+        try box.installer.install()
+        let script = try String(contentsOf: box.installer.scriptFile, encoding: .utf8)
+        #expect(script.contains("previous=''"))
+        try box.installer.uninstall()
+        #expect(try box.json()["statusLine"] == nil)
+    }
+
+    /// Same state, uninstalled directly: status says installed, so uninstall must work too.
+    @Test func ownWrapperWithoutRecordCanBeUninstalled() throws {
+        let box = try Sandbox()
+        try box.write("{\"a\": 1, \"statusLine\": { \"type\": \"command\", \"command\": \(jsonString(box.installer.command)) }}")
+        #expect(box.installer.status() == .installed)
+        try box.installer.uninstall()
+        #expect(try box.json()["statusLine"] == nil)
+        #expect(try box.json()["a"] as? Int == 1)
+        #expect(box.installer.status() == .notInstalled)
+    }
+
+    @Test func windowsDirectCaptureWithoutRecordIsRecognisedAsOwn() throws {
+        let root = try makeTempDir()
+        let installer = StatuslineInstaller(settingsFile: root.appendingPathComponent(".claude/settings.json"),
+                                            supportDirectory: root.appendingPathComponent("Support"),
+                                            dataFile: root.appendingPathComponent("Support/claude-statusline.json"),
+                                            platform: .windows, executable: root.appendingPathComponent("usage-relay.exe"))
+        try FileManager.default.createDirectory(at: installer.settingsFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("{\"statusLine\": { \"type\": \"command\", \"command\": \(jsonString(installer.directCaptureCommand)) }}".utf8)
+            .write(to: installer.settingsFile)
+        #expect(installer.status() == .installed)
+        try installer.install()
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: installer.settingsFile)) as! [String: Any]
+        #expect((json["statusLine"] as? [String: Any])?["command"] as? String == installer.directCaptureCommand)
+        #expect(!FileManager.default.fileExists(atPath: installer.scriptFile.path))
+        try installer.uninstall()
+        let after = try JSONSerialization.jsonObject(with: Data(contentsOf: installer.settingsFile)) as! [String: Any]
+        #expect(after["statusLine"] == nil)
+    }
+
     private func jsonString(_ s: String) -> String {
         String(decoding: try! JSONSerialization.data(withJSONObject: s, options: [.fragmentsAllowed, .withoutEscapingSlashes]), as: UTF8.self)
     }

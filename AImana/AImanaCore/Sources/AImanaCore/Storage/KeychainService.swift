@@ -8,7 +8,8 @@ public struct KeychainError: Error, Sendable, Equatable {
 
 /// Generic-password Keychain wrapper. Secrets never leave the Keychain except through `read`.
 ///
-/// Items are readable after the first unlock so the widget can renew and use them while the phone is locked.
+/// Items are readable after the first unlock so the widget can renew and use them while the phone is locked, and
+/// stay on this device: tokens never travel in an encrypted backup or migrate to a new phone.
 /// With an `accessGroup`, the app and its widget share items through `keychain-access-groups`. The group is the app's
 /// own default one (`<TeamID>.<bundle prefix>.aimana`), where items saved without an explicit group already live, so
 /// nothing needs migrating; reads still fall back to a group-less lookup in case an item ended up elsewhere, and an
@@ -16,6 +17,8 @@ public struct KeychainError: Error, Sendable, Equatable {
 public struct KeychainService: CredentialStore {
     private let service: String
     private let accessGroup: String?
+
+    static let accessibility = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String
 
     public init(service: String, accessGroup: String? = nil) {
         self.service = service
@@ -50,10 +53,11 @@ public struct KeychainService: CredentialStore {
                 firstError = firstError ?? KeychainError(status: status)
                 continue
             }
-            // Items from an older build may use a stricter class that the locked phone cannot read.
-            if (found[kSecAttrAccessible as String] as? String) != (kSecAttrAccessibleAfterFirstUnlock as String) {
+            // Items from an older build may use a stricter class the locked phone cannot read, or one that travels in
+            // backups (`AfterFirstUnlock` without `ThisDeviceOnly`): move them to the current class.
+            if (found[kSecAttrAccessible as String] as? String) != Self.accessibility {
                 SecItemUpdate(baseQuery(key, group: group) as CFDictionary,
-                              [kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock] as CFDictionary)
+                              [kSecAttrAccessible as String: Self.accessibility] as CFDictionary)
             }
             return String(data: data, encoding: .utf8)
         }
@@ -73,12 +77,12 @@ public struct KeychainService: CredentialStore {
         let data = Data(value.utf8)
         let update = SecItemUpdate(baseQuery(key, group: group) as CFDictionary,
                                    [kSecValueData as String: data,
-                                    kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock] as CFDictionary)
+                                    kSecAttrAccessible as String: Self.accessibility] as CFDictionary)
         if update == errSecSuccess { return }
         guard update == errSecItemNotFound else { throw KeychainError(status: update) }
         var add = baseQuery(key, group: group)
         add[kSecValueData as String] = data
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        add[kSecAttrAccessible as String] = Self.accessibility
         let status = SecItemAdd(add as CFDictionary, nil)
         guard status == errSecSuccess else { throw KeychainError(status: status) }
     }

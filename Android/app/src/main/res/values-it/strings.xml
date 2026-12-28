@@ -4,6 +4,9 @@
     <string name="settings">Impostazioni</string>
     <string name="connect">Collega il tuo computer</string>
     <string name="choose_file">Scegli file relay…</string>
+    <string name="error_action_sign_in">Accedi</string>
+    <string name="error_action_replace_key">Sostituisci chiave</string>
+    <string name="error_action_retry">Riprova</string>
     <string name="refresh">Aggiorna</string>
     <string name="daily_budget">Budget giornaliero</string>
     <string name="today">Oggi</string>
@@ -81,8 +84,8 @@
     <string name="window_weekly_title">Settimanale</string>
     <string name="window_weekly_model">Settimanale · %1$s</string>
     <string name="window_session_model">Sessione · %1$s</string>
-    <string name="pace_on">In linea · termina a ~%1$d%% usato</string>
-    <string name="pace_fast">Veloce · si esaurisce tra %1$s</string>
+    <string name="pace_on">Termina a ~%1$d%% usato</string>
+    <string name="pace_fast">Si esaurisce tra %1$s</string>
     <string name="before_reset">, prima dell\'azzeramento</string>
     <string name="status_low">In esaurimento</string>
     <string name="status_critical">Quasi esaurito</string>
@@ -108,8 +111,8 @@
     <string name="now_label">Now</string>
     <string name="reset_label">Reset</string>
     <string name="cost_subtitle">Stime equivalenti alle API dai log del tuo computer</string>
-    <string name="daily_estimate">Stima giornaliera · 30 giorni</string>
-    <string name="top_models">Modelli principali · 30 giorni</string>
+    <string name="daily_estimate">Stima giornaliera</string>
+    <string name="top_models">Modelli principali</string>
     <string name="unpriced">Senza prezzo</string>
     <string name="unpriced_tokens">%1$s token non hanno un prezzo noto e sono esclusi dal totale in USD.</string>
     <string name="estimated_cost">Costo stimato</string>
@@ -200,4 +203,9 @@
     <string name="update_checks_hint">Chiede a GitHub una volta al giorno se c’è una nuova versione. Non viene inviato nulla su di te.</string>
     <string name="stale_publisher">Il computer non pubblica da %1$s. Controlla che sia acceso e che AI·mana sia in esecuzione.</string>
     <string name="stale_no_recent_use">Nessun uso recente sul computer: si aggiorna al prossimo utilizzo.</string>
+    <string name="back">Indietro</string>
+    <string name="open_details">Apri dettagli</string>
+    <string name="loading_usage">Caricamento utilizzo</string>
+    <string name="no_reading_title">Nessun dato di utilizzo</string>
+    <string name="no_costs_hint">I costi compaiono quando il tuo computer pubblica i suoi registri.</string>
 </resources>

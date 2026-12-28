@@ -15,6 +15,19 @@ struct ComplicationContent {
     var percentText: String { value.map(UsageFormatter.percentText) ?? "—" }
     var severity: UsageSeverity? { window.map { UsageSeverity(remainingPercent: $0.remainingPercent) } }
     var isStale: Bool { provider.map { WatchFreshness.isStale($0, now: date) } ?? true }
+    /// Warning glyph when quota is low: the gauge keeps the brand colour, so this is where risk shows.
+    var riskSymbol: String? { severity?.riskSymbol }
+    /// What sits next to the gauge: a clock when the reading is old, else the risk glyph, else the provider's.
+    var leadingSymbol: String {
+        if isStale { return "clock" }
+        return riskSymbol ?? SoftTheme.providerSymbol(provider?.id ?? "")
+    }
+
+    /// The provider's brand tone for its headline lane; risk is told by `riskSymbol` and the value, not this colour.
+    var tint: Color {
+        guard let provider, let window else { return .gray }
+        return SoftTheme.laneTint(providerID: provider.id, kind: window.kind)
+    }
     var needsSignIn: Bool { provider?.issue == .signIn }
 
     /// "2h 10m", or nil when there is no reset or it already passed.
@@ -32,6 +45,7 @@ struct ComplicationContent {
     var accessibilitySummary: String {
         guard let provider, window != nil else { return WatchStrings.text("No usage yet") }
         var parts = ["\(provider.name) \(percentText) \(mode.caption)"]
+        if let severity, severity != .normal { parts.append(severity.statusText) }
         if let resetText = UsageFormatter.resetText(for: window?.resetsAt, now: date) { parts.append(resetText) }
         if let updated = provider.updatedAt { parts.append(WatchStrings.updated(updated, now: date)) }
         return parts.joined(separator: ", ")
@@ -44,14 +58,14 @@ struct CircularComplication: View {
 
     var body: some View {
         Gauge(value: content.value ?? 0, in: 0...100) {
-            Image(systemName: content.isStale ? "clock" : SoftTheme.providerSymbol(content.provider?.id ?? ""))
+            Image(systemName: content.leadingSymbol)
         } currentValueLabel: {
             Text(content.value.map { String(format: "%.0f", min(100, max(0, $0))) } ?? "—")
                 .font(.system(.body, design: .rounded, weight: .bold))
                 .monospacedDigit()
         }
         .gaugeStyle(.accessoryCircular)
-        .tint(content.severity?.tint ?? .gray)
+        .tint(content.tint)
         .opacity(content.isStale ? 0.6 : 1)
         .widgetAccentable()
         .accessibilityElement(children: .ignore)
@@ -73,6 +87,9 @@ struct RectangularComplication: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 2)
+                if let risk = content.riskSymbol {
+                    Image(systemName: risk).font(.caption2)
+                }
                 Text(content.percentText)
                     .font(.system(.headline, design: .rounded, weight: .bold))
                     .monospacedDigit()
@@ -80,7 +97,7 @@ struct RectangularComplication: View {
             .widgetAccentable()
             Gauge(value: content.value ?? 0, in: 0...100) { EmptyView() }
                 .gaugeStyle(.accessoryLinearCapacity)
-                .tint(content.severity?.tint ?? .gray)
+                .tint(content.tint)
             Text(detail)
                 .font(.caption2)
                 .foregroundStyle(content.isStale ? .primary : .secondary)
@@ -122,11 +139,11 @@ struct CornerComplication: View {
                 } currentValueLabel: {
                     Text(content.percentText)
                 } minimumValueLabel: {
-                    Text(Image(systemName: content.isStale ? "clock" : SoftTheme.providerSymbol(content.provider?.id ?? "")))
+                    Text(Image(systemName: content.leadingSymbol))
                 } maximumValueLabel: {
                     Text(content.resetCountdown ?? "")
                 }
-                .tint(content.severity?.tint ?? .gray)
+                .tint(content.tint)
             }
             .accessibilityLabel(content.accessibilitySummary)
     }

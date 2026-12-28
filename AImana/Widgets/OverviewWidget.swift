@@ -7,8 +7,8 @@ struct OverviewWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "OverviewWidget", provider: UsageTimelineProvider()) { entry in
             OverviewWidgetView(entry: entry)
-                .tint(entry.accent.color)
-                .containerBackground(for: .widget) { WidgetCanvas(accent: entry.accent.color) }
+                .tint(SoftTheme.neutralAccent)
+                .containerBackground(for: .widget) { WidgetCanvas(accent: .clear) }
         }
         .configurationDisplayName(WidgetStrings.text("Pace and spending"))
         .description(WidgetStrings.text("Session and weekly pace for each provider, with today's and this week's cost."))
@@ -89,6 +89,7 @@ struct OverviewWidgetView: View {
 private enum OverviewLaneStyle { case separateLine, inline, bare }
 
 private struct OverviewProviderBlock: View {
+    @Environment(\.colorScheme) private var scheme
     let info: UsageInfo
     let entry: UsageEntry
     var style: OverviewLaneStyle = .separateLine
@@ -108,11 +109,11 @@ private struct OverviewProviderBlock: View {
                 }
                 Spacer(minLength: 0)
                 if isStale(info, now: entry.date) {
-                    Text(WidgetStrings.text("Outdated")).font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                    Text(WidgetStrings.text("Outdated")).font(.caption2.weight(.semibold)).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                 }
             }
             ForEach(lanes.isEmpty ? [headline(info)].compactMap { $0 } : lanes, id: \.kind) { window in
-                OverviewLane(window: window, entry: entry, style: style)
+                OverviewLane(window: window, providerID: info.providerID, entry: entry, style: style)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -123,6 +124,7 @@ private struct OverviewProviderBlock: View {
 private struct OverviewLane: View {
     @Environment(\.colorScheme) private var scheme
     let window: UsageWindow
+    let providerID: String
     let entry: UsageEntry
     let style: OverviewLaneStyle
 
@@ -159,7 +161,8 @@ private struct OverviewLane: View {
                         .font(.caption2).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
                 }
             }
-            OverviewBar(window: window, mode: entry.mode, pace: pace)
+            OverviewBar(window: window, mode: entry.mode, pace: pace,
+                        tint: UsageSeverity(remainingPercent: window.remainingPercent).tint)
             if style == .separateLine, let pace, pace.status == .fast || pace.status == .depleted {
                 PaceLine(pace: pace, now: entry.date, compact: true).lineLimit(1).minimumScaleFactor(0.8)
                     .padding(.top, 2)
@@ -182,14 +185,14 @@ private struct OverviewBar: View {
     let window: UsageWindow
     let mode: DisplayMode
     let pace: UsagePace?
+    let tint: Color
 
     var body: some View {
         let fraction = max(0, min(1, mode.percent(for: window) / 100))
-        let severity = UsageSeverity(remainingPercent: window.remainingPercent)
         GeometryReader { proxy in
             Capsule().fill(.quaternary)
                 .overlay(alignment: .leading) {
-                    Capsule().fill(severity.tint).frame(width: fraction * proxy.size.width)
+                    Capsule().fill(tint).frame(width: fraction * proxy.size.width)
                 }
                 .overlay(alignment: .leading) {
                     if let pace, pace.status != .depleted {

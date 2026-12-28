@@ -35,6 +35,13 @@ public struct PublishReport: Sendable {
     /// Providers whose endpoint was not asked are absent.
     public var endpoints: [String: EndpointOutcome] = [:]
 
+    public init(envelope: RelayEnvelope, output: URL, finishedAt: Date, endpoints: [String: EndpointOutcome] = [:]) {
+        self.envelope = envelope
+        self.output = output
+        self.finishedAt = finishedAt
+        self.endpoints = endpoints
+    }
+
     /// Whether the Mac's own access works, judged only from the endpoint calls (the local sources never sign in):
     /// rejected → expired, answered → active, not asked → signed out (clears an old alert), other failures say nothing.
     public func macLogins(providerIDs: [String]) -> [String: PhoneLoginStatus] {

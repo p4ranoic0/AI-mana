@@ -5,7 +5,6 @@ struct CostsView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.horizontalSizeClass) private var sizeClass
     let usages: [UsageInfo]
-    let bottomBarHeight: CGFloat
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -26,18 +25,23 @@ struct CostsView: View {
                         ForEach(usages) { costCard($0) }
                     }
                     if usages.isEmpty {
-                        VStack(alignment: .leading, spacing: SoftTheme.Space.sm) {
-                            Text("No usage data").softText(.headline)
-                            Text("Connect the relay to see cost estimates.")
-                                .softText(.body).foregroundStyle(.secondary)
+                        ContentUnavailableView {
+                            Label(AppStrings.text("No usage data"), systemImage: "chart.bar.xaxis")
+                        } description: {
+                            Text(AppStrings.text("Costs appear when your computer publishes its logs"))
                         }
+                        .frame(maxWidth: .infinity)
+                    } else {
+                        // Said once for the whole screen instead of at the foot of every card.
+                        Text("API-equivalent estimate from logs on your computer; not your subscription bill")
+                            .softText(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .frame(maxWidth: sizeClass == .regular ? AdaptiveLayout.maxContentWidth : .infinity)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, SoftTheme.cardPadding)
                 .padding(.top, SoftTheme.Space.xl)
-                .padding(.bottom, SoftTheme.Space.xl + bottomBarHeight + SoftTheme.Space.lg)
+                .padding(.bottom, SoftTheme.Space.xl)
                 .id("costs-content")
             }
             .background(SoftTheme.canvas(scheme))
@@ -68,19 +72,20 @@ struct CostsView: View {
                         .softText(.caption).fontWeight(.semibold)
                         .padding(.horizontal, SoftTheme.Space.sm)
                         .padding(.vertical, SoftTheme.Space.xs)
-                        .background(SoftTheme.providerTint(usage.providerID).opacity(0.35), in: Capsule())
+                        .background(.quaternary, in: Capsule())
                 }
             }
             if let cost = usage.cost {
-                CostReportView(report: cost)
+                CostReportView(report: cost, providerID: usage.providerID, embedded: true)
             } else {
                 Text("No local cost data yet")
                     .softText(.body).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, SoftTheme.Space.lg)
-                    .softSurface(tint: SoftTheme.providerTint(usage.providerID))
             }
         }
+        // The provider header sits inside its card, as on the dashboard.
+        .padding(SoftTheme.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .softSurface()
         .id("cost-\(usage.providerID)")
     }
 }

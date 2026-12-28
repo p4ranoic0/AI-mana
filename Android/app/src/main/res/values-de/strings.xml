@@ -4,6 +4,9 @@
     <string name="settings">Einstellungen</string>
     <string name="connect">Verbinde deinen Computer</string>
     <string name="choose_file">Relay-Datei wählen…</string>
+    <string name="error_action_sign_in">Anmelden</string>
+    <string name="error_action_replace_key">Schlüssel ersetzen</string>
+    <string name="error_action_retry">Erneut versuchen</string>
     <string name="refresh">Aktualisieren</string>
     <string name="daily_budget">Tagesbudget</string>
     <string name="today">Heute</string>
@@ -81,8 +84,8 @@
     <string name="window_weekly_title">Wöchentlich</string>
     <string name="window_weekly_model">Wöchentlich · %1$s</string>
     <string name="window_session_model">Sitzung · %1$s</string>
-    <string name="pace_on">Im Plan · endet bei ~%1$d%% genutzt</string>
-    <string name="pace_fast">Schnell · aufgebraucht in %1$s</string>
+    <string name="pace_on">Endet bei ~%1$d%% genutzt</string>
+    <string name="pace_fast">Aufgebraucht in %1$s</string>
     <string name="before_reset">, vor dem Zurücksetzen</string>
     <string name="status_low">Wird knapp</string>
     <string name="status_critical">Fast aufgebraucht</string>
@@ -108,8 +111,8 @@
     <string name="now_label">Now</string>
     <string name="reset_label">Reset</string>
     <string name="cost_subtitle">API-äquivalente Schätzungen aus Protokollen auf deinem Computer</string>
-    <string name="daily_estimate">Tagesschätzung · 30 Tage</string>
-    <string name="top_models">Top-Modelle · 30 Tage</string>
+    <string name="daily_estimate">Tagesschätzung</string>
+    <string name="top_models">Top-Modelle</string>
     <string name="unpriced">Ohne Preis</string>
     <string name="unpriced_tokens">%1$s Token haben keinen bekannten Preis und fehlen in der USD-Summe.</string>
     <string name="estimated_cost">Geschätzte Kosten</string>
@@ -200,4 +203,9 @@
     <string name="update_checks_hint">Fragt GitHub einmal täglich nach einer neuen Version. Über dich wird nichts gesendet.</string>
     <string name="stale_publisher">Dein Computer hat seit %1$s nichts veröffentlicht. Prüfe, ob er eingeschaltet ist und AI·mana dort läuft.</string>
     <string name="stale_no_recent_use">Keine aktuelle Nutzung auf dem Computer: Das aktualisiert sich bei der nächsten Nutzung.</string>
+    <string name="back">Zurück</string>
+    <string name="open_details">Details öffnen</string>
+    <string name="loading_usage">Nutzung wird geladen</string>
+    <string name="no_reading_title">Keine Nutzungsdaten</string>
+    <string name="no_costs_hint">Kosten erscheinen, sobald dein Computer seine Protokolle veröffentlicht.</string>
 </resources>

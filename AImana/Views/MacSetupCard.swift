@@ -37,7 +37,7 @@ struct MacSetupCard: View {
                             .softText(.caption).fontWeight(.semibold)
                             .monospacedDigit()
                             .frame(width: 22, height: 22)
-                            .background(SoftTheme.blue.opacity(scheme == .dark ? 0.30 : 0.55), in: Circle())
+                            .background(SoftTheme.chrome.opacity(scheme == .dark ? 0.30 : 0.55), in: Circle())
                             .accessibilityHidden(true)
                         Text(AppStrings.text(step))
                             .softText(.body)
@@ -61,11 +61,11 @@ struct MacSetupCard: View {
             if let errorMessage {
                 Text(errorMessage)
                     .softText(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme))
             }
         }
         .padding(SoftTheme.cardPadding)
-        .softSurface(tint: SoftTheme.blue)
+        .softSurface()
         .frame(maxWidth: .infinity, alignment: .leading)
         .fileImporter(isPresented: $showPicker, allowedContentTypes: [.json]) { result in
             switch result {

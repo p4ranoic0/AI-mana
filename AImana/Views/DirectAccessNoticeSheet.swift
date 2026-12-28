@@ -47,6 +47,15 @@ struct DirectAccessNoticeSheet: View {
     }
 }
 
+/// A section's request to show the notice. Settings presents it outside its Form: a sheet declared inside the Form's
+/// lazy rows closes on its own as soon as the list redraws. `onAccept` runs after the notice has closed, so a sign-in
+/// page it opens is not dismissed together with the notice.
+struct DirectAccessRequest: Identifiable {
+    let id = UUID()
+    let provider: DirectProvider
+    let onAccept: @MainActor () -> Void
+}
+
 /// The permanent "Unofficial" tag next to a direct-access section's title.
 struct UnofficialTag: View {
     var body: some View {

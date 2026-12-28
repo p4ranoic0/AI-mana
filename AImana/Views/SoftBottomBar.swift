@@ -7,35 +7,18 @@ struct SoftBottomBar: View {
     @Environment(\.colorScheme) private var scheme
     @Binding var page: SoftPage
     let settingsPresented: Bool
-    let isRefreshing: Bool
-    let refresh: () -> Void
     let settings: () -> Void
 
     var body: some View {
         HStack(spacing: SoftTheme.Space.sm) {
             tab("Dashboard", symbol: page == .dashboard ? "square.grid.2x2.fill" : "square.grid.2x2",
-                tint: SoftTheme.peach, page: .dashboard)
+                tint: SoftTheme.chrome, page: .dashboard)
             Spacer(minLength: 0)
-            tab("Costs", symbol: "chart.bar.xaxis", tint: SoftTheme.blue, page: .costs)
-            Spacer(minLength: 0)
-            Button(action: refresh) {
-                Group {
-                    if isRefreshing { ProgressView().tint(scheme == .dark ? SoftTheme.ink : .white) }
-                    else { Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 20, weight: .medium))
-                            .symbolRenderingMode(.hierarchical)
-                            .accessibilityHidden(true) }
-                }
-                .frame(width: 52, height: 52)
-                .foregroundStyle(scheme == .dark ? SoftTheme.ink : .white)
-                .background(scheme == .dark ? SoftTheme.cream : SoftTheme.ink, in: Circle())
-            }
-            .disabled(isRefreshing)
-            .accessibilityLabel("Refresh usage")
+            tab("Costs", symbol: "chart.bar.xaxis", tint: SoftTheme.chrome, page: .costs)
             Spacer(minLength: 0)
             Button(action: settings) {
                 VStack(spacing: SoftTheme.Space.xs) {
-                    SoftIconBadge(settingsPresented ? "gearshape.fill" : "gearshape", tint: SoftTheme.pink)
+                    SoftIconBadge(settingsPresented ? "gearshape.fill" : "gearshape", tint: SoftTheme.chrome)
                     Text("Settings").softText(.caption)
                         .foregroundStyle(settingsPresented ? Color.primary : Color.secondary)
                         .lineLimit(1).minimumScaleFactor(0.8)
@@ -46,7 +29,8 @@ struct SoftBottomBar: View {
         .padding(.horizontal, SoftTheme.Space.lg)
         .padding(.vertical, SoftTheme.Space.sm)
         .frame(maxWidth: .infinity)
-        .background(SoftTheme.canvas(scheme).opacity(scheme == .dark ? 0.86 : 0.94), in: Capsule())
+        // Opaque: content scrolling behind the bar must never read through it.
+        .background(SoftTheme.canvas(scheme), in: Capsule())
         .softSurface(radius: 38)
         .padding(.horizontal, SoftTheme.cardPadding)
         .padding(.top, SoftTheme.Space.sm)

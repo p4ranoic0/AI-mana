@@ -108,7 +108,7 @@ public enum ClaudeOAuth {
 /// Supplies the device's own Claude access token, renewing it shortly before it expires. The rotating refresh token
 /// is persisted before the new access token is handed out; concurrent callers, in this process or in the widget,
 /// share a single renewal (see `SessionKeeper`).
-public final class PhoneClaudeTokens: AccessTokenSource, @unchecked Sendable {
+public final class PhoneClaudeTokens: AccessTokenSource {
     public static let storeKey = "claude.phone.session"
     static let renewSkew: TimeInterval = 120
 

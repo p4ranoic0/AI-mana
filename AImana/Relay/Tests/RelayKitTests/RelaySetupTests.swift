@@ -7,11 +7,13 @@ private final class RecordingExecutor: RelayCommandExecutor, @unchecked Sendable
     private let lock = NSLock()
     private var entries: [(String, [String])] = []
     var systemdAvailable = true
+    /// Exit code per first argument (e.g. "/Delete"); 0 when absent.
+    var exitCodes: [String: Int32] = [:]
     var calls: [(String, [String])] { lock.withLock { entries } }
     func run(_ executable: String, _ arguments: [String]) -> Int32 {
         lock.withLock { entries.append((executable, arguments)) }
         if arguments == ["--user", "show-environment"] { return systemdAvailable ? 0 : 1 }
-        return 0
+        return arguments.first.flatMap { exitCodes[$0] } ?? 0
     }
 }
 
@@ -90,6 +92,65 @@ private final class Counter: @unchecked Sendable {
         _ = try await setup.setup(SetupOptions(arguments: []))
         _ = try await setup.setup(SetupOptions(arguments: ["--no-schedule"]))
         #expect(executor.calls.last?.1 == ["/Delete", "/TN", "AImanaUpgradeTest", "/F"])
+    }
+
+    /// Windows setup with a scheduled task under `oldName`, then a `--no-schedule` setup under `newName`.
+    private func renamedNoScheduleSetup(deleteExit: Int32, queryExit: Int32) async throws
+        -> (calls: [[String]], result: Result<[String], Error>, record: SetupRecord?) {
+        let home = try makeTempDir()
+        let support = home.appendingPathComponent("support")
+        let relay = home.appendingPathComponent("bin/usage-relay.exe")
+        let task = relay.deletingLastPathComponent().appendingPathComponent("usage-relay-task.exe")
+        try FileManager.default.createDirectory(at: task.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: task)
+        func setup(_ name: String, _ executor: RecordingExecutor) -> RelaySetup {
+            RelaySetup(paths: RelayPaths(home: home, supportDirectory: support, environment: ["AIMANA_TASK_NAME": name],
+                                         platform: .windows), executable: relay, executor: executor, publish: { _ in })
+        }
+        _ = try await setup("OldName", RecordingExecutor()).setup(SetupOptions(arguments: []))
+        let executor = RecordingExecutor()
+        executor.exitCodes = ["/Delete": deleteExit, "/Query": queryExit]
+        let second = setup("NewName", executor)
+        var result: Result<[String], Error>
+        do { result = .success(try await second.setup(SetupOptions(arguments: ["--no-schedule"]))) }
+        catch { result = .failure(error) }
+        let record = (try? Data(contentsOf: second.recordFile)).flatMap { try? JSONDecoder().decode(SetupRecord.self, from: $0) }
+        return (executor.calls.map(\.1), result, record)
+    }
+
+    @Test func noScheduleRemovesThePreviousTaskByItsOwnName() async throws {
+        let run = try await renamedNoScheduleSetup(deleteExit: 0, queryExit: 0)
+        #expect(run.calls == [["/Delete", "/TN", "OldName", "/F"]])
+        #expect(try run.result.get().contains("Previous scheduled task removed"))
+        #expect(run.record?.schedulerInstalled == false)
+        #expect(run.record?.appSchedules == true)
+    }
+
+    @Test func noScheduleFailsWhenThePreviousTaskSurvives() async throws {
+        let run = try await renamedNoScheduleSetup(deleteExit: 1, queryExit: 0)
+        #expect(throws: SetupError.schedulerFailed("schtasks.exe /Delete")) { try run.result.get() }
+        // The record still points at the surviving task, so doctor and uninstall can find it.
+        #expect(run.record?.schedulerInstalled == true)
+        #expect(run.record?.taskName == "OldName")
+    }
+
+    @Test func noScheduleAcceptsAPreviousTaskThatIsAlreadyGone() async throws {
+        let run = try await renamedNoScheduleSetup(deleteExit: 1, queryExit: 1)
+        #expect(try run.result.get().contains("Previous scheduled task removed"))
+        #expect(run.record?.schedulerInstalled == false)
+    }
+
+    /// Linux: when systemctl cannot disable the timer (no user bus over SSH), removal must not be reported.
+    @Test func linuxNoScheduleFailsWhenTheTimerCannotBeDisabled() async throws {
+        let home = try makeTempDir()
+        let paths = RelayPaths(home: home, supportDirectory: home.appendingPathComponent("support"), platform: .linux)
+        func setup(_ executor: RecordingExecutor) -> RelaySetup {
+            RelaySetup(paths: paths, executable: home.appendingPathComponent("usage-relay"), executor: executor, publish: { _ in })
+        }
+        _ = try await setup(RecordingExecutor()).setup(SetupOptions(arguments: []))
+        let failing = RecordingExecutor()
+        failing.exitCodes = ["--user": 1]
+        await #expect(throws: SetupError.self) { try await setup(failing).setup(SetupOptions(arguments: ["--no-schedule"])) }
     }
 
     @Test func doctorAcceptsTheAppAsScheduler() async throws {

@@ -36,6 +36,15 @@ public enum UsageSeverity: Sendable, Equatable {
         default: self = .normal
         }
     }
+
+    /// SF Symbol that flags low quota where a label does not fit (complications, small widgets); nil when fine.
+    public var riskSymbol: String? {
+        switch self {
+        case .normal: nil
+        case .warning: "exclamationmark.triangle.fill"
+        case .critical: "exclamationmark.octagon.fill"
+        }
+    }
 }
 
 public enum DisplayPreferences {

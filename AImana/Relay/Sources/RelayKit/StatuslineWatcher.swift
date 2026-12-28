@@ -8,6 +8,7 @@ import Foundation
 /// holds other AImana files (history, locks, notification state), so an event only counts when the capture file's
 /// modification date actually changed.
 #if canImport(Darwin)
+// `source` and `lastSeen` are only touched on the serial `queue`.
 public final class StatuslineWatcher: @unchecked Sendable {
     private let file: URL
     private let queue = DispatchQueue(label: "aimana.statusline-watcher", qos: .utility)
@@ -64,6 +65,7 @@ public final class StatuslineWatcher: @unchecked Sendable {
 
 #if os(Windows)
 /// Windows has no DispatchSourceFileSystemObject. Poll the capture's metadata while the watcher is active.
+// `source` and `lastSeen` are only touched on the serial `queue`.
 public final class StatuslineWatcher: @unchecked Sendable {
     private let file: URL
     private let queue = DispatchQueue(label: "aimana.statusline-watcher", qos: .utility)

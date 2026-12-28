@@ -21,6 +21,21 @@ private final class Checks: @unchecked Sendable {
     private var count = 0
     func next() -> Bool { lock.withLock { count += 1; return count == 1 } }
 }
+/// Direct access the user turns off while its request is failing.
+private final class Switch: @unchecked Sendable {
+    private let lock = NSLock()
+    private var on = true
+    var isOn: Bool { lock.withLock { on } }
+    func turnOff() { lock.withLock { on = false } }
+}
+private struct RevokingThenFailing: UsageProvider {
+    let id = "claude", displayName = "Claude Code"
+    let toggle: Switch
+    func fetchUsage() async throws -> UsageInfo {
+        toggle.turnOff()
+        throw UsageProviderError.relayUnavailable
+    }
+}
 private let report = CostReport(providerID: "claude", generatedAt: t, days: [])
 private let series = [HistorySeries(providerID: "claude", kind: .session, points: [])]
 
@@ -90,6 +105,14 @@ private let series = [HistorySeries(providerID: "claude", kind: .session, points
         let result = try await p.fetchUsage()
         #expect(result.primary?.usedPercent == 10)
         #expect(result.cost == nil && result.history.isEmpty)
+    }
+
+    /// Port of Kotlin `DirectAndRelayTest.failureAfterRevocationIsPlainRelayNotADirectError`.
+    @Test func failureAfterRevocationIsPlainRelayNotADirectError() async throws {
+        let toggle = Switch()
+        let p = HybridProvider(direct: RevokingThenFailing(toggle: toggle),
+                               relay: Fixed(result: .success(info(used: 42))), isDirectEnabled: { toggle.isOn })
+        #expect(try await p.fetchUsage().primary?.usedPercent == 42)   // plain relay data, no DirectFallback
     }
 
     @Test func reportsTheMostUsefulErrorWhenBothFail() async {

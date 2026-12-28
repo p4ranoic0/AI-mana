@@ -44,12 +44,14 @@ final class SettingsNavigationUITests: XCTestCase {
 
     func testMoreProvidersRowOpensTheList() {
         let app = XCUIApplication()
-        app.launchArguments = ["-demo", "-open-settings"]
+        app.launchArguments = ["-demo", "-open-settings", "-AppleLanguages", "(en)"]
         app.launch()
-        let link = app.buttons.containing(.staticText, identifier: "More providers").firstMatch
-        let spanish = app.buttons.containing(.staticText, identifier: "Más proveedores").firstMatch
-        let target = link.waitForExistence(timeout: 5) ? link : spanish
-        for _ in 0..<6 where !target.isHittable { app.swipeUp() }
+        // Fixed language, generous wait for Settings (CI simulators are slow), then scroll: the row sits further down a
+        // lazy list, so it does not exist until it is scrolled near.
+        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 15), "Settings never opened")
+        let target = app.buttons.containing(.staticText, identifier: "More providers").firstMatch
+        for _ in 0..<8 where !(target.waitForExistence(timeout: 1) && target.isHittable) { app.swipeUp() }
+        XCTAssertTrue(target.isHittable, "More providers row never appeared")
         target.tap()
         XCTAssertTrue(app.collectionViews.staticTexts["DeepSeek"].waitForExistence(timeout: 5), "More providers list did not open")
     }

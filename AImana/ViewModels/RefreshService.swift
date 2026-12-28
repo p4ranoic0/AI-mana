@@ -35,15 +35,16 @@ enum RefreshService {
     private static func handle(_ task: BGAppRefreshTask, service: UsageService) {
         schedule() // always queue the next attempt first
         let box = TaskBox(task: task)
-        let work = Task {
+        // Completes the moment iOS says time is up, even if the refresh is still waiting on the network.
+        let run = BackgroundRun(complete: { box.task.setTaskCompleted(success: $0) }) {
             let states = await service.refresh()
+            guard !Task.isCancelled else { return }
             await LiveActivityService.shared.update(with: states)
             WatchSync.shared.send(states)
             WidgetStatusPreferences.update(from: states)
             await NotificationService.didRefresh(states)
             reloadWidgets()
-            box.task.setTaskCompleted(success: !Task.isCancelled)
         }
-        task.expirationHandler = { work.cancel() }
+        task.expirationHandler = { run.expire() }
     }
 }

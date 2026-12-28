@@ -33,7 +33,7 @@ final class RelayController {
         didSet {
             guard !isDemo else { return }
             defaults.set(refreshMinutes, forKey: MacSettings.refreshMinutesKey)
-            restartLoop()
+            if runsBackgroundWork { restartLoop() }
         }
     }
     var sourceEnabled: [String: Bool] = [:]
@@ -52,15 +52,31 @@ final class RelayController {
     /// True when a launch argument redirected publishing (debug runs never touch iCloud Drive).
     let isRedirected: Bool
 
+    /// How one publishing pass runs. Tests pass their own, so they never read the user's usage sources.
+    typealias Publish = @Sendable (_ paths: RelayPaths, _ options: RelayOptions) async throws -> PublishReport
+
+    /// The real pass: the shared `RelayPublisher` with the Mac's opt-in endpoints.
+    static let livePublish: Publish = { paths, options in
+        let publisher = RelayPublisher(paths: paths, log: { NSLog("[AImana] %@", $0) },
+                                       endpoints: MacSourceConfiguration.endpoints(paths: paths))
+        return try await publisher.publish(options)
+    }
+
     private let defaults: UserDefaults
+    private let publish: Publish
+    /// False in tests: no refresh loop, statusline watcher, login-item registration or system probes.
+    private let runsBackgroundWork: Bool
     private var loop: Task<Void, Never>?
     private var watcher: StatuslineWatcher?
     private var statuslinePublish: Task<Void, Never>?
     private var lastPublishStart: Date?
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, arguments: [String] = ProcessInfo.processInfo.arguments,
+         publish: @escaping Publish = RelayController.livePublish, runsBackgroundWork: Bool = true) {
         self.defaults = defaults
-        isDemo = ProcessInfo.processInfo.arguments.contains("-demo")
+        self.publish = publish
+        self.runsBackgroundWork = runsBackgroundWork
+        isDemo = arguments.contains("-demo")
         var paths = RelayPaths.standard
         if let dir = defaults.string(forKey: MacSettings.stateDirKey), !dir.isEmpty {
             paths.stateDirectory = URL(fileURLWithPath: (dir as NSString).expandingTildeInPath)
@@ -88,11 +104,12 @@ final class RelayController {
         }
         envelope = try? RelayEnvelope.decode(Data(contentsOf: output))
         lastPublish = envelope?.generatedAt
+        guard runsBackgroundWork else { return }
         refreshStatus()
         restartLoop()
         startStatuslineWatcher()
         // One-shot setup from the terminal (`open -a AImana --args -register-login-item`), same as the Settings toggle.
-        if ProcessInfo.processInfo.arguments.contains("-register-login-item") { setLaunchAtLogin(true) }
+        if arguments.contains("-register-login-item") { setLaunchAtLogin(true) }
     }
 
     // MARK: Publishing
@@ -124,10 +141,9 @@ final class RelayController {
         defer { isPublishing = false }
         let options = MacSourceConfiguration.options(output: output, enabled: sourceEnabled,
                                                      refreshOptional: refreshOptional)
-        let publisher = RelayPublisher(paths: paths, log: { NSLog("[AImana] %@", $0) },
-                                       endpoints: MacSourceConfiguration.endpoints(paths: paths))
+        let publish = self.publish, paths = self.paths
         do {
-            let report = try await Task.detached(priority: .utility) { try await publisher.publish(options) }.value
+            let report = try await Task.detached(priority: .utility) { try await publish(paths, options) }.value
             envelope = report.envelope
             lastPublish = report.finishedAt
             lastError = nil
@@ -135,7 +151,9 @@ final class RelayController {
         } catch RelayPublishError.busy {
             lastError = String(localized: "Another relay is publishing right now.")
         } catch {
-            lastError = String(localized: "Could not write the file.")
+            // Keep the cause: "permission denied" and "disk full" need different fixes. The system text is localized.
+            NSLog("[AImana] publish failed: %@", String(describing: error))
+            lastError = String(localized: "Could not write the file.") + " " + error.localizedDescription
         }
         refreshStatus()
     }
@@ -168,7 +186,7 @@ final class RelayController {
     // MARK: Status
 
     func refreshStatus() {
-        guard !isDemo else { return }
+        guard !isDemo, runsBackgroundWork else { return }
         statuslineStatus = installer.status()
         lastStatuslineCapture = installer.lastCapture()
         legacyJobInstalled = LegacyRelayJob.isPlistInstalled()

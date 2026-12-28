@@ -1,24 +1,27 @@
 // Off until the user accepts the notice (`DirectAccessNoticeSheet`); the relay keeps working without it.
 import AImanaCore
+import AImanaSignIn
 import SwiftUI
 import UIKit
 
 /// Lets this iPhone sign in to ChatGPT on its own, so Codex usage keeps updating without the Mac.
 struct CodexSignInSection: View {
+    @Environment(\.colorScheme) private var scheme
     let onChanged: () -> Void
+    /// Shows the notice from Settings, outside the Form.
+    let askConsent: (DirectAccessRequest) -> Void
     @State private var model = CodexLoginModel()
     @State private var web = WebSignIn()
     @Environment(\.openURL) private var openURL
     @State private var consented = Services.consent.isGranted(.codex)
-    @State private var notice: NoticeAction?
 
-    private enum NoticeAction: Identifiable { case device, browser, enable; var id: Self { self } }
+    private enum NoticeAction { case device, browser, enable }
 
     var body: some View {
         Section {
             if model.isSignedIn && !consented {
                 // A session saved by an earlier build: unused until the user accepts the notice.
-                Button("Turn on direct access") { notice = .enable }
+                Button("Turn on direct access") { ask(.enable) }
                 Button("Sign out", role: .destructive) { Task { await signOut() } }
             } else if model.isSignedIn {
                 Text("Signed in on this iPhone")
@@ -44,14 +47,14 @@ struct CodexSignInSection: View {
                                   || model.phase == .working)
                     Button("Cancel", role: .cancel) { model.cancel() }
                 case .idle, .failed:
-                    Button("Sign in with ChatGPT") { consented ? run(.device) : (notice = .device) }
-                    Button("Use browser sign-in instead") { consented ? run(.browser) : (notice = .browser) }
+                    Button("Sign in with ChatGPT") { consented ? run(.device) : ask(.device) }
+                    Button("Use browser sign-in instead") { consented ? run(.browser) : ask(.browser) }
                         .font(.footnote)
                 }
             }
             // Also shown while signed in: a sign-out that could not delete the session reports it here.
             if case .failed(let message) = model.phase {
-                Text(message).font(.footnote).foregroundStyle(.red)
+                Text(message).font(.footnote).foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme))
             }
         } header: {
             HStack { Text("ChatGPT on this iPhone"); UnofficialTag() }
@@ -73,13 +76,14 @@ struct CodexSignInSection: View {
             }
         }
         .onDisappear { web.close() }
-        .sheet(item: $notice) { action in
-            DirectAccessNoticeSheet(provider: .codex) {
-                Services.consent.grant(.codex)
-                consented = true
-                run(action)
-            }
-        }
+    }
+
+    private func ask(_ action: NoticeAction) {
+        askConsent(DirectAccessRequest(provider: .codex) {
+            Services.consent.grant(.codex)
+            consented = true
+            run(action)
+        })
     }
 
     private func run(_ action: NoticeAction) {

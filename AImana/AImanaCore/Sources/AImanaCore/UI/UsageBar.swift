@@ -1,8 +1,9 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
-/// Quota bar shared by the dashboard and widgets. It fills with the value being headlined (used or remaining),
-/// while its colour always reflects how much is left, so "75% used" still reads as a warning.
+/// Quota bar shared by the dashboard and widgets. It fills with the value being headlined (used or remaining)
+/// while its colour always reflects how much is left (green, orange, red), so "75% used" still reads as a warning.
+/// The AI's brand colour lives on the card and rings; the bar is the health meter.
 public struct UsageBar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var animatedFraction = 0.0
@@ -47,7 +48,7 @@ public struct UsageBar: View {
         }
         .frame(height: 8)
         .accessibilityElement()
-        .accessibilityLabel(mode.title)
+        .accessibilityLabel("\(window.kind.title), \(mode.title)")
         .accessibilityValue("\(UsageFormatter.percentText(mode.percent(for: window))) \(mode.caption), \(severity.statusText.lowercased())")
         .onAppear { updateFill() }
         .onChange(of: targetFraction) { _, _ in updateFill() }

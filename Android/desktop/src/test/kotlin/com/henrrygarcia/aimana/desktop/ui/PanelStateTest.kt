@@ -28,6 +28,13 @@ class PanelStateTest {
         assertEquals(2, row.lanes.size)
     }
 
+    @Test fun modelLanesSayWhichWindowTheyAre() {
+        val row = panelRows(listOf(ProviderState("claude", usage(UsageWindow("model-session:Spark", 12.0, 300, now.plusSeconds(600)),
+                                                                   UsageWindow("model:Spark", 27.0, 10080, now.plusSeconds(6000))), null)), strings, now).single()
+        assertEquals(listOf("5-hour · Spark", "Weekly · Spark"), row.lanes.map { it.title })
+        assertEquals(73.0, row.lanes[1].remainingPercent, 0.001)
+    }
+
     @Test fun panelStateShowsFallbackLabel() {
         val row = panelRows(listOf(ProviderState("claude", usage(UsageWindow("session", 42.0, 300)), UsageError.Unauthenticated,
                                                  isFallback = true)), strings, now).single()
@@ -80,9 +87,57 @@ class PanelStateTest {
         // An old relay file read just now must not look fresh.
         val old = UsageInfo("claude", "Claude Code", listOf(UsageWindow("session", 42.0, 300)), null, Instant.parse("2027-01-09T15:30:00Z"))
         val row = panelRows(listOf(ProviderState("claude", old, null)), strings, now, java.time.ZoneOffset.UTC).single()
-        assertEquals("As of Jan 9, 15:30", row.asOf)
+        assertTrue(row.asOf!!, row.asOf!!.startsWith("As of Jan 9, 2027"))
         val fresh = UsageInfo("claude", "Claude Code", listOf(UsageWindow("session", 42.0, 300)), null, now)
-        assertEquals("As of 00:00", panelRows(listOf(ProviderState("claude", fresh, null)), strings, now, java.time.ZoneOffset.UTC).single().asOf)
+        val spanish = Strings(Locale.forLanguageTag("es"))
+        assertEquals("Datos de 0:00", panelRows(listOf(ProviderState("claude", fresh, null)), spanish, now, java.time.ZoneOffset.UTC).single().asOf)
+    }
+
+    @Test fun timesFollowTheLanguagesClock() {
+        // Fase 0b nit: 12-hour languages get AM/PM instead of a fixed HH:mm.
+        val us = Strings(Locale.US)
+        val reading = UsageInfo("claude", "Claude Code", listOf(UsageWindow("session", 42.0, 300, Instant.parse("2027-01-10T15:30:00Z"))),
+                                null, now)
+        val row = panelRows(listOf(ProviderState("claude", reading, null)), us, now, java.time.ZoneOffset.UTC).single()
+        assertTrue(row.asOf!!, row.asOf!!.contains("AM"))
+        assertTrue(row.lanes.single().reset!!, row.lanes.single().reset!!.contains("PM"))
+    }
+
+    @Test fun laneSaysEverythingToScreenReaders() {
+        val row = panelRows(listOf(ProviderState("claude", usage(UsageWindow("session", 18.0, 300, now.plusSeconds(3600))), null)),
+                            strings, now, java.time.ZoneOffset.UTC).single()
+        assertTrue(row.lanes.single().description, row.lanes.single().description.matches(Regex("Claude Code, 5-hour, 18% used, resets at 1:00.AM")))
+    }
+
+    @Test fun compactHeroDrawsTwoRingsIncludingTheFullest() {
+        val claude = usage(UsageWindow("session", 18.0, 300, now.plusSeconds(600)), UsageWindow("weekly", 42.0, 10080, now.plusSeconds(6000)))
+        val codex = UsageInfo("codex", "OpenAI Codex", listOf(UsageWindow("session", 33.0, 300, now.plusSeconds(600)),
+                                                             UsageWindow("weekly", 61.0, 10080, now.plusSeconds(3 * 86_400))), null, now)
+        val hero = panelHero(listOf(ProviderState("claude", claude, null), ProviderState("codex", codex, null)), strings, now)!!
+        assertEquals("61%", hero.percent)
+        assertEquals("Codex Weekly", hero.featured)
+        assertEquals(4, hero.capsules.size)
+        assertEquals(COMPACT_RING_LIMIT, hero.rings.size)
+        // Lane order is kept: Claude's session first, then the highlighted Codex weekly.
+        assertEquals(listOf("claude" to "session", "codex" to "weekly"), hero.rings.map { it.providerID to it.kind })
+        assertTrue(hero.budget!!, hero.budget!!.startsWith("Daily budget"))
+        assertTrue(hero.description.startsWith("Highest use now: Codex Weekly, 61% used."))
+    }
+
+    @Test fun heroSkipsLanesWhoseResetPassed() {
+        val old = usage(UsageWindow("session", 95.0, 300, now.minusSeconds(60)), UsageWindow("weekly", 20.0, 10080, now.plusSeconds(6000)))
+        val hero = panelHero(listOf(ProviderState("claude", old, null)), strings, now)!!
+        assertEquals("20%", hero.percent)
+        assertNull(panelHero(listOf(ProviderState("codex", null, UsageError.RelayUnavailable)), strings, now))
+    }
+
+    @Test fun providerNamesReadOnTheNeutralCard() {
+        // Brand ink where it reaches 4.5:1 on the neutral card, plain text where it doesn't (Claude in dark mode).
+        for (id in listOf("claude", "codex")) for (dark in listOf(false, true)) {
+            val name = brandNameRgb(id, dark) ?: if (dark) Palette.darkText else Palette.lightText
+            assertTrue("$id dark=$dark", com.henrrygarcia.aimana.core.ColorMath.contrast(name, Palette.card(dark)) >= 4.5)
+        }
+        assertNull(brandNameRgb("claude", dark = true))
     }
 
     @Test fun everyLanguageHasEveryKey() {

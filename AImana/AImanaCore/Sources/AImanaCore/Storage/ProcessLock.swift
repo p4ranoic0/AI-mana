@@ -22,7 +22,7 @@ public enum ProcessLockError: Error, Sendable, Equatable {
 ///
 /// iOS terminates a suspended process that still holds a lock on a shared-container file (0xdead10cc), so while the
 /// lock is held the process asks for a little background time, and gives the lock up if that time runs out.
-public final class FileLock: ProcessLock, @unchecked Sendable {
+public final class FileLock: ProcessLock {
     private let url: URL
     private let timeout: TimeInterval
     private let pollInterval: TimeInterval
@@ -108,6 +108,7 @@ public final class FileLock: ProcessLock, @unchecked Sendable {
     }
 
     /// One acquisition. Released exactly once: by the holder, or by the expiring-activity handler.
+    // `state` guards the descriptor/handle; release is once-only.
     private final class Held: @unchecked Sendable {
         #if os(Windows)
         private var handle: HANDLE?

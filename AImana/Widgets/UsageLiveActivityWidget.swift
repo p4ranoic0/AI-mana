@@ -23,7 +23,7 @@ struct UsageLiveActivityWidget: Widget {
                     LiveReset(state: context.state, compact: true, isStale: context.isStale)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    LiveActivityLanes(state: context.state)
+                    LiveActivityLanes(state: context.state, providerID: context.attributes.providerID)
                         .padding(.top, SoftTheme.Space.sm)
                 }
             } compactLeading: {
@@ -39,9 +39,9 @@ struct UsageLiveActivityWidget: Widget {
             } compactTrailing: {
                 LiveReset(state: context.state, compact: true, isStale: context.isStale)
             } minimal: {
-                LiveMinimalRing(state: context.state)
+                LiveMinimalRing(state: context.state, providerID: context.attributes.providerID)
             }
-            .keylineTint(UsageSeverity(remainingPercent: 100 - context.state.sessionUsedPercent).tint)
+            .keylineTint(SoftTheme.providerTint(context.attributes.providerID))
         }
     }
 }
@@ -64,7 +64,7 @@ private struct LiveActivityLockScreen: View {
                     .font(.system(.title2, design: .rounded, weight: .bold))
                     .monospacedDigit()
             }
-            LiveActivityLanes(state: state)
+            LiveActivityLanes(state: state, providerID: attributes.providerID)
             LiveReset(state: state, compact: false, isStale: isStale)
         }
         .foregroundStyle(.primary)
@@ -73,7 +73,9 @@ private struct LiveActivityLockScreen: View {
 }
 
 private struct LiveActivityLanes: View {
+    @Environment(\.colorScheme) private var scheme
     let state: UsageActivityAttributes.ContentState
+    let providerID: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: SoftTheme.Space.sm) {
@@ -92,11 +94,12 @@ private struct LiveActivityLanes: View {
                     }
                 }
                 .font(.system(.caption, design: .rounded))
-                .foregroundStyle(UsageSeverity(remainingPercent: 100 - state.sessionUsedPercent).tint)
+                // Fast pace is a warning whatever is left: the colour follows the pace, not the remaining quota.
+                .foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
             } else if state.paceStatus == .depleted {
                 Text(WidgetStrings.text("Depleted"))
                     .font(.system(.caption, design: .rounded))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme))
             } else if state.paceStatus == .comfortable {
                 Text(WidgetStrings.text("On pace"))
                     .font(.system(.caption, design: .rounded))
@@ -124,6 +127,7 @@ private struct LiveActivityLanes: View {
 }
 
 private struct LiveReset: View {
+    @Environment(\.colorScheme) private var scheme
     let state: UsageActivityAttributes.ContentState
     let compact: Bool
     let isStale: Bool
@@ -139,7 +143,7 @@ private struct LiveReset: View {
             } else if state.paceStatus == .fast, let exhaustsAt = state.exhaustsAt,
                       exhaustsAt > Date(), compact {
                 Text(timerInterval: Date()...exhaustsAt, countsDown: true)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                     .accessibilityHint(WidgetStrings.text("Runs out in"))
             } else if state.sessionResetsAt > Date() {
                 HStack(spacing: 3) {
@@ -161,6 +165,7 @@ private struct LiveReset: View {
 
 private struct LiveMinimalRing: View {
     let state: UsageActivityAttributes.ContentState
+    let providerID: String
 
     var body: some View {
         let window = state.sessionWindow
@@ -168,7 +173,7 @@ private struct LiveMinimalRing: View {
             Circle().stroke(.quaternary, lineWidth: 3)
             Circle()
                 .trim(from: 0, to: state.displayMode.percent(for: window) / 100)
-                .stroke(UsageSeverity(remainingPercent: window.remainingPercent).tint,
+                .stroke(SoftTheme.laneTint(providerID: providerID, kind: window.kind),
                         style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }

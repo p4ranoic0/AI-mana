@@ -50,6 +50,7 @@ own iCloud Drive. Requests go directly from your device to the providers you cho
 | iPhone / Android | `claude.ai`, `platform.claude.com`, `auth.openai.com` | Signing in on the phone, only if you choose to |
 | Mac / Linux relay CLI | `models.dev` | Public model prices, used for cost estimates |
 | Android / Windows / Linux | `api.github.com` | Once a day, whether a newer AI·mana release is out. Anonymous; can be turned off in Settings |
+| Mac | `api.github.com` | Once a day, whether a newer AI·mana release is out. Anonymous |
 | Mac ↔ iPhone | Apple iCloud Drive | The relay file |
 
 Each provider sees the request, your IP address and the key you gave it, under its own privacy policy. To remove
@@ -95,8 +96,9 @@ iCloud Drive. Las consultas van directo de tu dispositivo a los proveedores que 
   - Para revocarlo: desactiva el acceso directo o cierra sesión en la app. En el Mac también puedes cerrar sesión en
     el propio CLI.
 
-Los destinos de las consultas son los mismos de la tabla de arriba. Android, Windows y Linux además preguntan a
-`api.github.com` una vez al día si hay una versión nueva de AI·mana: es anónimo y se puede desactivar en Ajustes.
+Los destinos de las consultas son los mismos de la tabla de arriba. Android, el Mac, Windows y Linux además preguntan a
+`api.github.com` una vez al día si hay una versión nueva de AI·mana. Es anónimo; en Android, Windows y Linux se
+puede desactivar en Ajustes.
 
 Cada proveedor ve la consulta, tu dirección IP y la clave que le diste, según su propia política de privacidad. Para
 borrar tus datos:

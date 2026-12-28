@@ -126,7 +126,7 @@ struct ProviderDetailView: View {
                     .softText(.body).fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
                     .padding(SoftTheme.Space.lg)
-                    .softSurface(tint: SoftTheme.providerTint(usage.providerID))
+                    .softSurface()
             }
             .accessibilityHint("Shows this session on the Lock Screen and Dynamic Island")
         }
@@ -148,15 +148,18 @@ struct ProviderDetailView: View {
             }
             if let window = usage.primary {
                 let severity = UsageSeverity(remainingPercent: window.remainingPercent)
-                HStack(alignment: .firstTextBaseline, spacing: SoftTheme.Space.sm) {
-                    Text(UsageFormatter.percentText(mode.percent(for: window)))
-                        .softText(.hero)
-                        .monospacedDigit()
-                        .contentTransition(reduceMotion ? .identity : .numericText())
-                        .animation(reduceMotion ? nil : .smooth, value: mode.percent(for: window))
-                    Text("\(mode.caption) · \(window.kind.title)")
-                        .softText(.body).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(window.kind.title).softText(.caption).foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: SoftTheme.Space.sm) {
+                        Text(UsageFormatter.percentText(mode.percent(for: window)))
+                            .softText(.hero)
+                            .monospacedDigit()
+                            .contentTransition(reduceMotion ? .identity : .numericText())
+                            .animation(reduceMotion ? nil : .smooth, value: mode.percent(for: window))
+                        Text(mode.caption).softText(.body).foregroundStyle(.secondary)
+                    }
                 }
+                .accessibilityElement(children: .combine)
                 Text(severity.statusText)
                     .softText(.caption).fontWeight(.semibold)
                     .foregroundStyle(SoftTheme.statusTextColor(severity, scheme: scheme))
@@ -184,8 +187,8 @@ struct ProviderDetailView: View {
             }
         }
         .padding(SoftTheme.cardPadding)
-        .softSurface(tint: SoftTheme.providerTint(usage.providerID))
         .frame(maxWidth: .infinity, alignment: .leading)
+        .softSurface()
     }
 
     private var burndownSection: some View {
@@ -207,7 +210,7 @@ struct ProviderDetailView: View {
         VStack(alignment: .leading, spacing: SoftTheme.Space.lg) {
             Text("Estimated cost").softText(.headline)
             if let report = usage.cost {
-                CostReportView(report: report)
+                CostReportView(report: report, providerID: usage.providerID)
             } else {
                 Text("No local cost data yet.")
                     .softText(.body).foregroundStyle(.secondary)
@@ -289,8 +292,12 @@ private struct BurndownWindowView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(AppStrings.format("%@ quota burndown", window.kind.title))
                 .accessibilityValue(chartSummary(curve))
-                Text("Solid: recorded · dotted: even pace · dashed: projection")
-                    .softText(.caption).foregroundStyle(.secondary)
+                HStack(spacing: SoftTheme.Space.lg) {
+                    LegendLine(title: "Actual", dash: [], width: 2.5, opacity: 1)
+                    LegendLine(title: "Even pace", dash: [2, 4], width: 1, opacity: 0.35)
+                    LegendLine(title: "Projection", dash: [6, 4], width: 2, opacity: 0.65)
+                }
+                .accessibilityHidden(true)   // the chart's own value already describes the three series
             } else {
                 VStack(alignment: .leading, spacing: SoftTheme.Space.sm) {
                     Text("Collecting data...").softText(.body).fontWeight(.semibold)
@@ -323,28 +330,47 @@ private struct BurndownWindowView: View {
 struct CostReportView: View {
     @Environment(\.colorScheme) private var scheme
     let report: CostReport
+    let providerID: String
+    /// Inside a card that already has its own surface, header and footnote (the Costs screen).
+    var embedded = false
 
     private var summary: CostOverview { CostOverview(report: report, now: DemoProviders.displayNow()) }
 
     var body: some View {
+        if embedded { content } else { content.padding(SoftTheme.cardPadding).softSurface() }
+    }
+
+    private var content: some View {
         let data = summary
-        VStack(alignment: .leading, spacing: SoftTheme.Space.lg) {
-            HStack(spacing: SoftTheme.Space.sm) {
+        return VStack(alignment: .leading, spacing: SoftTheme.Space.lg) {
+            // One row of figures split by hairlines: no card inside the card.
+            HStack(alignment: .top, spacing: SoftTheme.Space.md) {
                 CostTotalTile(title: "Today", total: data.today)
+                Divider()
                 CostTotalTile(title: "7 days", total: data.week)
+                Divider()
                 CostTotalTile(title: "30 days", total: data.month)
             }
+            .fixedSize(horizontal: false, vertical: true)
             if data.month.unpricedTokens > 0 {
                 Text(AppStrings.format("%@ tokens have no known price and are excluded from USD totals.",
                                        UsageFormatter.tokenCountText(data.month.unpricedTokens)))
                     .softText(.caption).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: SoftTheme.Space.md) {
-                Text("Daily estimate · 30 days").softText(.body).fontWeight(.semibold)
+                SectionHeading(title: "Daily estimate")
                 Chart(data.days) { day in
                     BarMark(x: .value(AppStrings.text("Day"), day.date, unit: .day),
                             y: .value(AppStrings.text("Estimated USD"), day.usd))
-                        .foregroundStyle(scheme == .dark ? SoftTheme.cream.opacity(0.65) : SoftTheme.ink.opacity(0.65))
+                        // Brand tone, today at full strength so the newest bar stands out.
+                        .foregroundStyle(SoftTheme.providerTint(providerID)
+                            .opacity(day.id == data.days.last?.id ? 1 : 0.55))
+                }
+                .chartYAxis {
+                    AxisMarks(position: .trailing, values: [0, data.days.map(\.usd).max() ?? 0]) { value in
+                        AxisGridLine()
+                        AxisValueLabel(UsageFormatter.usdText(value.as(Double.self) ?? 0))
+                    }
                 }
                 .chartXAxis {
                     AxisMarks(values: [4, 14, 24].compactMap { index in
@@ -362,7 +388,7 @@ struct CostReportView: View {
             }
             if !data.topModels.isEmpty {
                 VStack(alignment: .leading, spacing: SoftTheme.Space.md) {
-                    Text("Top models · 30 days").softText(.body).fontWeight(.semibold)
+                    SectionHeading(title: "Top models")
                     ForEach(data.topModels.prefix(5)) { model in
                         HStack(alignment: .top, spacing: SoftTheme.Space.md) {
                             VStack(alignment: .leading, spacing: SoftTheme.Space.xs) {
@@ -381,11 +407,44 @@ struct CostReportView: View {
                     }
                 }
             }
-            Text("API-equivalent estimate from logs on your computer; not your subscription bill")
-                .softText(.caption).foregroundStyle(.secondary)
+            if !embedded {
+                Text("API-equivalent estimate from logs on your computer; not your subscription bill")
+                    .softText(.caption).foregroundStyle(.secondary)
+            }
         }
-        .padding(SoftTheme.cardPadding)
-        .softSurface()
+    }
+}
+
+/// "Daily estimate" on the left, "30 days" on the right in caption.
+private struct SectionHeading: View {
+    let title: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(AppStrings.text(title)).softText(.body).fontWeight(.semibold)
+            Spacer(minLength: SoftTheme.Space.xs)
+            Text(AppStrings.text("30 days")).softText(.caption).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One burndown legend entry: a short sample of the series' stroke and its name.
+private struct LegendLine: View {
+    @Environment(\.colorScheme) private var scheme
+    let title: String
+    let dash: [CGFloat]
+    let width: CGFloat
+    let opacity: Double
+
+    var body: some View {
+        HStack(spacing: SoftTheme.Space.xs) {
+            Path { $0.move(to: CGPoint(x: 0, y: 4)); $0.addLine(to: CGPoint(x: 18, y: 4)) }
+                .stroke((scheme == .dark ? SoftTheme.cream : SoftTheme.ink).opacity(opacity),
+                        style: StrokeStyle(lineWidth: width, lineCap: .round, dash: dash))
+                .frame(width: 18, height: 8)
+            Text(AppStrings.text(title)).softText(.caption).foregroundStyle(.secondary)
+        }
     }
 }
 
@@ -397,12 +456,10 @@ private struct CostTotalTile: View {
         VStack(alignment: .leading, spacing: SoftTheme.Space.xs) {
             Text(AppStrings.text(title)).softText(.caption).foregroundStyle(.secondary)
             Text(UsageFormatter.usdText(total.usd))
-                .softText(.body).fontWeight(.bold)
+                .softText(.body).fontWeight(.bold)   // 20 pt shrank unevenly across the three columns
                 .monospacedDigit().minimumScaleFactor(0.7).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(SoftTheme.Space.md)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: SoftTheme.innerRadius, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(AppStrings.format("%@: %@ estimated", AppStrings.text(title),
                                                UsageFormatter.usdText(total.usd)))
@@ -488,7 +545,8 @@ private struct DailyBudgetSection: View {
                     VStack(alignment: .leading, spacing: SoftTheme.Space.lg) {
                         ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                             if index > 0 { Divider() }
-                            DailyBudgetRow(window: row.0, budget: row.1, now: DemoProviders.displayNow(context.date))
+                            DailyBudgetRow(window: row.0, providerID: usage.providerID, budget: row.1,
+                                           now: DemoProviders.displayNow(context.date))
                         }
                         Text("Spend about this much per day and you reach 100% right as the limit resets.")
                             .softText(.caption).foregroundStyle(.secondary)
@@ -504,6 +562,7 @@ private struct DailyBudgetSection: View {
 private struct DailyBudgetRow: View {
     @Environment(\.colorScheme) private var scheme
     let window: UsageWindow
+    let providerID: String
     let budget: DailyBudget
     let now: Date
 
@@ -516,7 +575,7 @@ private struct DailyBudgetRow: View {
             }
             Text(budget.caption(now: now)).softText(.caption).foregroundStyle(.secondary)
             if let fraction = budget.todayFraction, let today = budget.todayText() {
-                TodayBar(fraction: fraction)
+                TodayBar(fraction: fraction, tint: SoftTheme.laneTint(providerID: providerID, kind: window.kind))
                 Text(today)
                     .softText(.caption).monospacedDigit()
                     .foregroundStyle(fraction > 1 ? SoftTheme.statusTextColor(.warning, scheme: scheme) : .secondary)
@@ -526,16 +585,17 @@ private struct DailyBudgetRow: View {
     }
 }
 
-/// Thin neutral bar: share of today's allowance already spent. Over budget simply fills up.
+/// Thin bar in the AI's brand colour: share of today's allowance already spent. Over budget simply fills up.
 private struct TodayBar: View {
     @Environment(\.colorScheme) private var scheme
     let fraction: Double
+    let tint: Color
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule().fill(scheme == .dark ? Color.white.opacity(0.12) : Color.black.opacity(0.07))
-                Capsule().fill(scheme == .dark ? SoftTheme.cream.opacity(0.7) : SoftTheme.ink.opacity(0.6))
+                Capsule().fill(tint)
                     .frame(width: proxy.size.width * min(1, max(0, fraction)))
             }
         }
@@ -579,7 +639,7 @@ private struct LimitsAndBalancesSection: View {
                         }
                         if !extraLanes.isEmpty && !usage.details.isEmpty { Divider() }
                         ForEach(usage.details) { detail in
-                            DetailRow(detail: detail, now: DemoProviders.displayNow(context.date))
+                            DetailRow(detail: detail, providerID: usage.providerID, now: DemoProviders.displayNow(context.date))
                         }
                     }
                     .padding(SoftTheme.cardPadding)
@@ -592,6 +652,7 @@ private struct LimitsAndBalancesSection: View {
 
 private struct DetailRow: View {
     let detail: UsageDetail
+    let providerID: String
     let now: Date
 
     var body: some View {
@@ -603,7 +664,7 @@ private struct DetailRow: View {
                     .multilineTextAlignment(.trailing)
             }
             if detail.kind == .extraUsage || detail.kind == .cloudCredits, let fraction = detail.usedFraction {
-                TodayBar(fraction: fraction)
+                TodayBar(fraction: fraction, tint: SoftTheme.providerTint(providerID))
             }
             if detail.kind == .extraUsage {
                 Text("Paid usage beyond your plan, up to your monthly limit.")

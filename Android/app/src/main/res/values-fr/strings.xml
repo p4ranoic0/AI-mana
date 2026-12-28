@@ -4,6 +4,9 @@
     <string name="settings">Réglages</string>
     <string name="connect">Connectez votre ordinateur</string>
     <string name="choose_file">Choisir le fichier du relais…</string>
+    <string name="error_action_sign_in">Se connecter</string>
+    <string name="error_action_replace_key">Remplacer la clé</string>
+    <string name="error_action_retry">Réessayer</string>
     <string name="refresh">Actualiser</string>
     <string name="daily_budget">Budget quotidien</string>
     <string name="today">Aujourd\'hui</string>
@@ -81,8 +84,8 @@
     <string name="window_weekly_title">Hebdomadaire</string>
     <string name="window_weekly_model">Hebdomadaire · %1$s</string>
     <string name="window_session_model">Session · %1$s</string>
-    <string name="pace_on">Bon rythme · finit à ~%1$d%% utilisé</string>
-    <string name="pace_fast">Rapide · épuisé dans %1$s</string>
+    <string name="pace_on">Finit à ~%1$d%% utilisé</string>
+    <string name="pace_fast">Épuisé dans %1$s</string>
     <string name="before_reset">, avant la réinitialisation</string>
     <string name="status_low">Presque épuisé</string>
     <string name="status_critical">Presque épuisé</string>
@@ -108,8 +111,8 @@
     <string name="now_label">Now</string>
     <string name="reset_label">Reset</string>
     <string name="cost_subtitle">Estimations équivalentes à l’API depuis les journaux de votre ordinateur</string>
-    <string name="daily_estimate">Estimation quotidienne · 30 jours</string>
-    <string name="top_models">Principaux modèles · 30 jours</string>
+    <string name="daily_estimate">Estimation quotidienne</string>
+    <string name="top_models">Principaux modèles</string>
     <string name="unpriced">Sans prix</string>
     <string name="unpriced_tokens">%1$s jetons n\'ont pas de prix connu et sont exclus du total en USD.</string>
     <string name="estimated_cost">Coût estimé</string>
@@ -200,4 +203,9 @@
     <string name="update_checks_hint">Demande à GitHub une fois par jour s’il existe une nouvelle version. Rien vous concernant n’est envoyé.</string>
     <string name="stale_publisher">Votre ordinateur n’a rien publié depuis %1$s. Vérifiez qu’il est allumé et qu’AI·mana y tourne.</string>
     <string name="stale_no_recent_use">Aucune utilisation récente sur l’ordinateur : la valeur se mettra à jour à la prochaine utilisation.</string>
+    <string name="back">Retour</string>
+    <string name="open_details">Ouvrir les détails</string>
+    <string name="loading_usage">Chargement de l\'utilisation</string>
+    <string name="no_reading_title">Aucune donnée d\'utilisation</string>
+    <string name="no_costs_hint">Les coûts apparaissent lorsque votre ordinateur publie ses journaux.</string>
 </resources>

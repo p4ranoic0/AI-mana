@@ -17,25 +17,28 @@ public struct HybridProvider: UsageProvider {
     }
 
     public func fetchUsage() async throws -> UsageInfo {
-        let fromRelay = try? await relay.fetchUsage()
-        guard isDirectEnabled() else {
+        var fromRelay: UsageInfo?
+        // Kept for when the relay is the answer: its `.unauthenticated` is how the Mac's expired sign-in is announced.
+        var relayError = UsageProviderError.relayUnavailable
+        do { fromRelay = try await relay.fetchUsage() } catch { relayError = (error as? UsageProviderError) ?? .relayUnavailable }
+        func relayOnly() throws -> UsageInfo {
             if let fromRelay { return fromRelay }
-            throw UsageProviderError.relayUnavailable
+            throw relayError
         }
+        guard isDirectEnabled() else { return try relayOnly() }
         let live: UsageInfo
         do {
             live = try await direct.fetchUsage()
         } catch {
+            // Turned off meanwhile: plain relay data, not a direct-access error.
+            guard isDirectEnabled() else { return try relayOnly() }
             let directError = (error as? UsageProviderError) ?? .network
             // Show the relay's data, but never hide that direct access failed.
             if let fromRelay { throw DirectFallback(usage: fromRelay, directError: directError) }
             throw error
         }
         // Turned off while the request was in flight: the direct reading must not come back.
-        guard isDirectEnabled() else {
-            if let fromRelay { return fromRelay }
-            throw UsageProviderError.relayUnavailable
-        }
+        guard isDirectEnabled() else { return try relayOnly() }
         return UsageInfo(providerID: live.providerID, providerName: live.providerName, windows: live.windows,
                          plan: live.plan ?? fromRelay?.plan, lastUpdated: live.lastUpdated, details: live.details,
                          cost: fromRelay?.cost, history: fromRelay?.history ?? [])

@@ -11,9 +11,24 @@ final class DashboardViewModel {
     private(set) var successfulRefreshCount = 0
     private(set) var warningTransitionCount = 0
     private let service: UsageService
+    private let effects: Effects
 
-    init(service: UsageService) {
+    /// What a refresh pushes outside the dashboard. Tests pass their own, so they never touch the system.
+    struct Effects {
+        let publish: @MainActor ([ProviderState]) async -> Void
+
+        /// Live Activity, Watch, widget status and a widget reload.
+        static let live = Effects { states in
+            await LiveActivityService.shared.update(with: states)
+            WatchSync.shared.send(states)
+            WidgetStatusPreferences.update(from: states)
+            RefreshService.reloadWidgets()
+        }
+    }
+
+    init(service: UsageService, effects: Effects = .live) {
         self.service = service
+        self.effects = effects
     }
 
     /// Show the last persisted snapshot immediately, then fetch fresh data.
@@ -37,17 +52,14 @@ final class DashboardViewModel {
         isRefreshing = true
         let previous = states
         let latest = await service.refresh()
-        await LiveActivityService.shared.update(with: latest)
-        WatchSync.shared.send(latest)
         if SeverityTransitions.hasEscalation(previous: previous, current: latest) {
             warningTransitionCount += 1
         }
         states = latest
-        WidgetStatusPreferences.update(from: latest)
         if latest.contains(where: { $0.error == nil && $0.usage != nil }) {
             successfulRefreshCount += 1
         }
         isRefreshing = false
-        RefreshService.reloadWidgets()
+        await effects.publish(latest)
     }
 }

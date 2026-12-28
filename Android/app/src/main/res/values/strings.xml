@@ -4,6 +4,9 @@
     <string name="settings">Settings</string>
     <string name="connect">Connect your computer</string>
     <string name="choose_file">Choose relay file…</string>
+    <string name="error_action_sign_in">Sign in</string>
+    <string name="error_action_replace_key">Replace key</string>
+    <string name="error_action_retry">Retry</string>
     <string name="refresh">Refresh</string>
     <string name="daily_budget">Daily budget</string>
     <string name="today">Today</string>
@@ -81,8 +84,8 @@
     <string name="window_weekly_title">Weekly</string>
     <string name="window_weekly_model">Weekly · %1$s</string>
     <string name="window_session_model">Session · %1$s</string>
-    <string name="pace_on">On pace · ends ~%1$d%% used</string>
-    <string name="pace_fast">Fast · runs out in %1$s</string>
+    <string name="pace_on">Ends ~%1$d%% used</string>
+    <string name="pace_fast">Runs out in %1$s</string>
     <string name="before_reset">, before reset</string>
     <string name="status_low">Running low</string>
     <string name="status_critical">Almost exhausted</string>
@@ -108,8 +111,8 @@
     <string name="now_label">Now</string>
     <string name="reset_label">Reset</string>
     <string name="cost_subtitle">API-equivalent estimates from logs on your computer</string>
-    <string name="daily_estimate">Daily estimate · 30 days</string>
-    <string name="top_models">Top models · 30 days</string>
+    <string name="daily_estimate">Daily estimate</string>
+    <string name="top_models">Top models</string>
     <string name="unpriced">Unpriced</string>
     <string name="unpriced_tokens">%1$s tokens have no known price and are excluded from USD totals.</string>
     <string name="estimated_cost">Estimated cost</string>
@@ -200,4 +203,9 @@
     <string name="update_checks_hint">Asks GitHub once a day for a newer release. Nothing about you is sent.</string>
     <string name="stale_publisher">Your computer hasn\'t published for %1$s. Check that it\'s on and AI·mana is running there.</string>
     <string name="stale_no_recent_use">No recent use on your computer: this updates the next time you use it.</string>
+    <string name="back">Back</string>
+    <string name="open_details">Open details</string>
+    <string name="loading_usage">Loading usage</string>
+    <string name="no_reading_title">No usage data</string>
+    <string name="no_costs_hint">Costs appear when your computer publishes its logs.</string>
 </resources>

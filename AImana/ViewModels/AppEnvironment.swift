@@ -1,4 +1,5 @@
 import AImanaCore
+import AImanaSignIn
 import Foundation
 
 /// Composition root: the only place that knows which providers exist and where their data comes from.
@@ -10,6 +11,9 @@ final class AppEnvironment {
 
     let service: UsageService
     private(set) lazy var dashboard = DashboardViewModel(service: service)
+
+    /// Sample data for screenshots and the unit tests' host app: it must not alert or touch the real App Group.
+    nonisolated static var isDemo: Bool { ProcessInfo.processInfo.arguments.contains("-demo") }
 
     /// Whether a relay file is reachable without the user picking one: a debug `-relay-file` path or `-demo` data.
     nonisolated static var hasRelayOverride: Bool {
@@ -45,16 +49,10 @@ final class AppEnvironment {
                 tokens: Services.claudeTokens,
                 relay: RelayProvider(id: "claude", displayName: "Claude Code", source: source),
                 consent: Services.consent)
-            // OpenRouter: the user's own API key, official API; hidden until a key is saved in Settings.
-            let openRouter = OpenRouterProvider(store: AppGroup.keychain())
-            // GitHub Copilot: the user's own token, GitHub's official billing API; hidden until a token is saved.
-            let copilot = CopilotProvider(store: AppGroup.keychain())
-            // DeepSeek, Moonshot (Kimi), xAI: prepaid balances with the user's own key, same opt-in as OpenRouter.
-            let balances: [any UsageProvider] = BalanceDescriptor.all.map {
-                BalanceProvider(descriptor: $0, store: AppGroup.keychain())
-            }
+            // OpenRouter, Copilot and the prepaid balances: the user's own keys, official APIs; hidden until saved.
+            let keyed = KeyedProviders.all(store: AppGroup.keychain())
             let macOnly = MacOptionalProviders.make(source: source)
-            providers = [claude, codex] + macOnly + [openRouter, copilot] + balances
+            providers = [claude, codex] + macOnly + keyed
         }
         if args.contains("-demo") {
             // Keep screenshot data isolated from real snapshots and phone history.

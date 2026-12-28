@@ -2,6 +2,37 @@
 
 All notable changes to AI·mana are documented here. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] - 2026-12-27
+
+### Added
+
+- Each AI has its own color on rings, bars, widgets, the Live Activity and the Watch, on iPhone, Mac and Android.
+- The Mac app says when a newer release is out (one anonymous request to GitHub a day).
+- Error cards on iPhone and Android offer the right action for the cause: open Settings or retry.
+- The Mac menu shows each provider's main percentage next to its name.
+- Windows and Linux tray: settings in three groups, a refresh interval with fixed values, and a notice if the
+  terminal for relay setup cannot open.
+
+### Changed
+
+- A calmer interface on iPhone, Android and the Windows/Linux tray. On iPhone the main figure sits beside the
+  rings; Android has its own theme and separate Dashboard, Costs and Settings screens.
+- Quota bars are green, orange or red by how much is left. The accent color picker is gone.
+- DeepSeek balances are shown per currency.
+- Keychain tokens stay on this device and are no longer synced or restored to another one.
+- The install website has a link preview and works without JavaScript.
+
+### Fixed
+
+- The iCloud relay waits for the download to finish instead of reading the old copy.
+- The iPhone background refresh and the relay commands finish within their time limit.
+- Quota alerts also fire when the dashboard shows relay data because direct access failed.
+- An expired session reported by the relay now reaches the Mac's sign-in notice.
+- Turning direct access off while it is failing shows relay data again instead of the error.
+- The direct-access notice no longer closes by itself in Settings.
+- The Claude statusline capture no longer records itself as the previous statusline, which could loop forever.
+- `usage-relay setup --no-schedule` removes the previous background task by its name and fails if it survives.
+
 ## [1.3.0] - 2026-11-08
 
 ### Added

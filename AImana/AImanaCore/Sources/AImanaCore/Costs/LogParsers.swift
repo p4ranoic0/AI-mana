@@ -17,11 +17,13 @@ public struct CostEvent: Codable, Sendable, Equatable {
 }
 
 extension ISO8601DateFormatter {
+    // ISO8601DateFormatter is thread-safe for date(from:) and is never mutated after init.
     nonisolated(unsafe) static let fractional: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return f
     }()
+    // ISO8601DateFormatter is thread-safe for date(from:) and is never mutated after init.
     nonisolated(unsafe) static let plain: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime]

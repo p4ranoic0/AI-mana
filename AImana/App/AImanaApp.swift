@@ -25,6 +25,8 @@ struct AImanaApp: App {
             DashboardView(model: dashboard)
                 // Every foreground refresh lands here; the background task calls the same entry point.
                 .onChange(of: dashboard.states) { _, states in
+                    // Demo data never alerts, and never writes the real notification state.
+                    guard !AppEnvironment.isDemo else { return }
                     Task { await NotificationService.didRefresh(states) }
                 }
         }

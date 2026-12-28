@@ -28,7 +28,7 @@ final class IPadLayoutUITests: XCTestCase {
                 XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
                 // Rotating after launch, not before, gives the screenshot the settled landscape frame.
                 XCUIDevice.shared.orientation = orientation
-                sleep(3)
+                waitForOrientation(orientation, in: app)
                 let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
                 shot.name = "\(orientation == .portrait ? "portrait" : "landscape")-\(screen.name)"
                 shot.lifetime = .keepAlways

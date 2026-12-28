@@ -163,10 +163,13 @@ public struct StatuslineInstaller: Sendable {
     }
     public var directCaptureCommand: String { "\"\(executable.path)\" statusline-capture" }
 
+    /// Commands this installer writes; never stored as the user's "previous" statusline.
+    private func isOwn(_ command: String?) -> Bool { command == self.command || command == directCaptureCommand }
+
     public func status() -> Status {
         let current = (try? readSettings()).flatMap { currentCommand(in: $0.editor) }
         if let record = loadRecord() { return current == record.command ? .installed : .replacedElsewhere }
-        return current == command ? .installed : .notInstalled
+        return isOwn(current) ? .installed : .notInstalled
     }
 
     /// When the file was last written by the wrapper (i.e. when Claude Code last rendered a statusline).
@@ -179,7 +182,9 @@ public struct StatuslineInstaller: Sendable {
     public func install() throws {
         let original = try readSettings()
         let activeRecord = loadRecord().flatMap { currentCommand(in: original.editor) == $0.command ? $0 : nil }
-        let previousRaw = activeRecord == nil ? original.editor.rawValue("statusLine") : activeRecord?.previousStatusLine
+        // Without a record, settings may already run our own command (legacy install, lost record): no previous then.
+        let previousRaw = activeRecord?.previousStatusLine
+            ?? (activeRecord == nil && !isOwn(currentCommand(in: original.editor)) ? original.editor.rawValue("statusLine") : nil)
         let previousCommand = previousRaw.flatMap(Self.command(fromRaw:))
         let installedCommand = platform == .windows && previousCommand == nil ? directCaptureCommand : command
         if let record = activeRecord, record.command == installedCommand {
@@ -213,9 +218,13 @@ public struct StatuslineInstaller: Sendable {
     }
 
     public func uninstall() throws {
-        guard let record = loadRecord() else { throw InstallError.notInstalled }
         let original = try readSettings()
-        guard currentCommand(in: original.editor) == record.command else { throw InstallError.replacedElsewhere }
+        let current = currentCommand(in: original.editor)
+        // Missing or unreadable record while settings run our command: nothing to restore, remove it.
+        guard let record = loadRecord() ?? current.flatMap({ isOwn($0)
+            ? Record(command: $0, previousStatusLine: nil, installedAt: clock(), backup: nil) : nil })
+        else { throw InstallError.notInstalled }
+        guard current == record.command else { throw InstallError.replacedElsewhere }
 
         var editor = original.editor
         do {
@@ -368,7 +377,10 @@ public struct StatuslineInstaller: Sendable {
         guard let data = try? Data(contentsOf: recordFile) else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(Record.self, from: data)
+        guard let record = try? decoder.decode(Record.self, from: data) else { return nil }
+        // Older versions could store our own wrapper as the previous statusline: chaining to it loops forever.
+        guard isOwn(record.previousStatusLine.flatMap(Self.command(fromRaw:))) else { return record }
+        return Record(command: record.command, previousStatusLine: nil, installedAt: record.installedAt, backup: record.backup)
     }
 
     private func saveRecord(_ record: Record) throws {

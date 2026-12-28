@@ -29,7 +29,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "AImana"
-            packageVersion = "1.3.0"
+            packageVersion = "1.4.0"
             modules("java.net.http", "jdk.crypto.ec")
             windows { menuGroup = "AI·mana"; upgradeUuid = "5B0C1E6A-0D0F-4E52-9B8C-7A1D2E3F4A5B" }
         }

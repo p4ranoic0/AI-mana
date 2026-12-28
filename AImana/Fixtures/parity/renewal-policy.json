@@ -1,0 +1,18 @@
+{
+  "note": "RenewalPolicy.shouldAttempt, shared by Swift (AImanaCore) and Kotlin (desktop ClaudeRenewer). Times are seconds relative to now; null means unknown or never. A negative lastAttemptAgo is an attempt in the future (clock changed).",
+  "expirySkewSeconds": 120,
+  "cooldownSeconds": 1200,
+  "cases": [
+    { "name": "healthy token", "expiresIn": 3600, "lastAttemptAgo": null, "attempt": false },
+    { "name": "already expired", "expiresIn": -1, "lastAttemptAgo": null, "attempt": true },
+    { "name": "inside the skew", "expiresIn": 60, "lastAttemptAgo": null, "attempt": true },
+    { "name": "exactly at the skew", "expiresIn": 120, "lastAttemptAgo": null, "attempt": true },
+    { "name": "just outside the skew", "expiresIn": 121, "lastAttemptAgo": null, "attempt": false },
+    { "name": "unknown expiry", "expiresIn": null, "lastAttemptAgo": null, "attempt": false },
+    { "name": "recent attempt", "expiresIn": -10, "lastAttemptAgo": 60, "attempt": false },
+    { "name": "cooldown just short", "expiresIn": -10, "lastAttemptAgo": 1199, "attempt": false },
+    { "name": "cooldown elapsed exactly", "expiresIn": -10, "lastAttemptAgo": 1200, "attempt": true },
+    { "name": "cooldown long past", "expiresIn": -10, "lastAttemptAgo": 1201, "attempt": true },
+    { "name": "attempt in the future", "expiresIn": -10, "lastAttemptAgo": -3600, "attempt": true }
+  ]
+}

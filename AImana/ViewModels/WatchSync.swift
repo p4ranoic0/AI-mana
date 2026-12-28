@@ -11,6 +11,7 @@ import WatchConnectivity
 ///   `WatchPayload.isMeaningfulChange`): it wakes the watch's complications right away but has a small daily budget.
 /// - When the watch app opens it asks for the latest saved reading, answered from the App Group snapshot without
 ///   touching the network.
+// `lock` guards `pending` and `lastComplicationPayload`; WCSession calls are thread-safe.
 final class WatchSync: NSObject, WCSessionDelegate, @unchecked Sendable {
     static let shared = WatchSync()
 

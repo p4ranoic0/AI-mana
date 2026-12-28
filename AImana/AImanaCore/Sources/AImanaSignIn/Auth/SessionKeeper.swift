@@ -16,6 +16,7 @@ extension CodexSession: RotatingSession {}
 /// cross-process lock and re-reads the store first: whoever gets the lock second finds the renewed session and uses
 /// it instead of redeeming the (now consumed) refresh token. Inside one process concurrent callers share one renewal.
 /// The rotated refresh token is persisted before the lock is released and before the new access token is handed out.
+// `lock` guards `refreshing`; every other property is an immutable Sendable `let`.
 final class SessionKeeper<Session: RotatingSession>: @unchecked Sendable {
     typealias Renew = @Sendable (Session, Date) async throws -> Session
 

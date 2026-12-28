@@ -16,6 +16,15 @@ internal object ContrastPalette {
     val darkNormal = Color(0xFF84D49B)
     val darkWarning = Color(0xFFFFC58B)
     val darkCritical = Color(0xFFFFA8AE)
+    /** Light-mode status inks, the same as iOS StatusPalette. */
+    val lightNormal = Color(0xFF0D662E)
+    val lightWarning = Color(0xFF874505)
+    val lightCritical = Color(0xFFA6141F)
+    /** Only the "AI" of the wordmark keeps the icon's coral; controls use the neutral primary. */
+    val coral = Color(0xFFE17865)
+    val darkOutline = Color(0xFF777D76)
+    /** The 1 dp card edge in light mode, where card and canvas are almost the same cream. */
+    val lightHairline = Color(0xFFE4DDD2)
     val darkAccent = Color(0xFFFF9C86)
     val lightAccent = Color(0xFFAB4637)
 }

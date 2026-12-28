@@ -7,7 +7,6 @@ struct UsageEntry: TimelineEntry {
     let items: [UsageInfo]
     var mode: DisplayMode = DisplayPreferences.mode()
     var style: DisplayStyle = DisplayPreferences.style()
-    var accent: AppearanceAccent = AppearancePreferences.accent()
     /// Providers whose sign-in expired. Only these get a "sign in again" note, and only where they are shown.
     var loginRequiredIDs: Set<String> = WidgetStatusPreferences.loginRequiredProviderIDs()
     var sharedStorageAvailable: Bool = AppGroup.sharedContainerAvailable
@@ -50,8 +49,8 @@ struct UsageWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UsageWidget", provider: UsageTimelineProvider()) { entry in
             UsageWidgetView(entry: entry)
-                .tint(entry.accent.color)
-                .containerBackground(for: .widget) { WidgetCanvas(accent: entry.accent.color) }
+                .tint(SoftTheme.neutralAccent)
+                .containerBackground(for: .widget) { WidgetCanvas(accent: .clear) }
         }
         .configurationDisplayName("AI·mana")
         .description(WidgetStrings.text("Claude Code and OpenAI Codex quota at a glance."))
@@ -108,6 +107,7 @@ func isStale(_ info: UsageInfo, now: Date) -> Bool {
 }
 
 struct SmallView: View {
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let entry: UsageEntry
 
@@ -137,10 +137,10 @@ struct SmallView: View {
             if let oldest = visibleItems.min(by: { $0.lastUpdated < $1.lastUpdated }),
                isStale(oldest, now: entry.date) {
                 Text(WidgetStrings.format("Outdated · %@", WidgetStrings.updated(oldest.lastUpdated, relativeTo: entry.date)))
-                    .softText(.caption).foregroundStyle(.orange)
+                    .softText(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                     .lineLimit(2).minimumScaleFactor(0.8)
             } else if case let ids = Set(visibleItems.filter(entry.needsSignIn).map(\.providerID)), !ids.isEmpty {
-                Text(WidgetStrings.signInAgain(for: ids)).softText(.caption).foregroundStyle(.orange)
+                Text(WidgetStrings.signInAgain(for: ids)).softText(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                     .lineLimit(2).minimumScaleFactor(0.8)
             } else if let reset = visibleItems.compactMap({ headline($0)?.resetsAt })
                 .filter({ $0 > entry.date }).min() {
@@ -187,15 +187,25 @@ private struct WidgetRingTile: View {
                 .lineLimit(1)
             if let window = headline(info) {
                 if let session = info.window(.session), let weekly = info.window(.weekly) {
-                    UsageConcentricRings(session: session, weekly: weekly, mode: entry.mode, size: size)
+                    UsageConcentricRings(session: session, weekly: weekly, mode: entry.mode, size: size,
+                                         providerID: info.providerID)
                 } else {
-                    UsageRing(window: window, mode: entry.mode, size: size)
+                    UsageRing(window: window, mode: entry.mode, size: size, providerID: info.providerID)
                 }
-                Text(stale ? WidgetStrings.text("Outdated") : entry.mode.caption)
-                .softText(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                if !stale, let risk = UsageSeverity(remainingPercent: window.remainingPercent).riskSymbol {
+                    // The ring keeps the brand colour, so low quota is flagged here with a glyph and a word.
+                    Label(statusName(for: window), systemImage: risk)
+                        .softText(.caption).fontWeight(.semibold)
+                        .foregroundStyle(UsageSeverity(remainingPercent: window.remainingPercent).tint)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                } else {
+                    Text(stale ? WidgetStrings.text("Outdated") : entry.mode.caption)
+                        .softText(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             } else {
                 Text("No quota").softText(.caption).foregroundStyle(.secondary)
             }
@@ -259,6 +269,7 @@ private struct WidgetQuotaRow: View {
 /// One provider in the medium widget. A systemMedium widget is only about 126–138 pt tall inside its margins, so the
 /// column steps down (smaller ring, no plan line) until everything fits instead of clipping the header.
 private struct WidgetMediumColumn: View {
+    @Environment(\.colorScheme) private var scheme
     let info: UsageInfo
     let entry: UsageEntry
 
@@ -292,9 +303,10 @@ private struct WidgetMediumColumn: View {
                 if entry.style == .rings {
                     Group {
                         if let session = info.window(.session), let weekly = info.window(.weekly) {
-                            UsageConcentricRings(session: session, weekly: weekly, mode: entry.mode, size: ringSize)
+                            UsageConcentricRings(session: session, weekly: weekly, mode: entry.mode, size: ringSize,
+                                                 providerID: info.providerID)
                         } else {
-                            UsageRing(window: window, mode: entry.mode, size: ringSize)
+                            UsageRing(window: window, mode: entry.mode, size: ringSize, providerID: info.providerID)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -318,7 +330,7 @@ private struct WidgetMediumColumn: View {
             }
             if entry.needsSignIn(info) {
                 Text(WidgetStrings.signInAgain(for: [info.providerID]))
-                    .softText(.caption).foregroundStyle(.orange)
+                    .softText(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
         }
@@ -329,23 +341,23 @@ private struct WidgetMediumColumn: View {
         let reset = window.resetsAt.flatMap { $0 > entry.date ? $0 : nil }
         if stale {
             Text(WidgetStrings.format("Outdated · %@", WidgetStrings.updated(info.lastUpdated, relativeTo: entry.date)))
-                .softText(.caption).foregroundStyle(.orange)
+                .softText(.caption).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                 .lineLimit(1).minimumScaleFactor(0.7)
         } else if window.remainingPercent == 0 || window.remainingPercent < 20 || reset != nil {
             HStack(spacing: SoftTheme.Space.xs) {
                 if window.remainingPercent == 0 {
                     Text(WidgetStrings.text("DEPLETED"))
-                        .font(.caption2.weight(.bold)).foregroundStyle(.red)
+                        .font(.caption2.weight(.bold)).foregroundStyle(SoftTheme.statusTextColor(.critical, scheme: scheme))
                         .lineLimit(1).fixedSize()
                         .padding(.horizontal, 5).padding(.vertical, 1)
-                        .background(.red.opacity(0.14), in: Capsule())
+                        .background(UsageSeverity.critical.tint.opacity(0.14), in: Capsule())
                 } else if window.remainingPercent < 20 && reset == nil {
                     Text(WidgetStrings.text("Approaching limit"))
-                        .font(.caption2.weight(.medium)).foregroundStyle(.orange)
+                        .font(.caption2.weight(.medium)).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                         .lineLimit(1).minimumScaleFactor(0.7)
                 } else if window.remainingPercent < 20 {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption2).foregroundStyle(.orange)
+                        .font(.caption2).foregroundStyle(SoftTheme.statusTextColor(.warning, scheme: scheme))
                         .accessibilityHidden(true)
                 }
                 if let reset {
@@ -376,7 +388,7 @@ struct LockCircularView: View {
                         .font(.system(.caption, design: .rounded, weight: .bold))
                 }
                 .gaugeStyle(.accessoryCircular)
-                .tint(UsageSeverity(remainingPercent: window.remainingPercent).tint)
+                .tint(SoftTheme.laneTint(providerID: info.providerID, kind: window.kind))
                 .accessibilityLabel(widgetSummary(info: info, entry: entry))
             } else {
                 VStack(spacing: 2) {
@@ -413,7 +425,7 @@ struct LockRectangularView: View {
                             .font(.system(.caption2, design: .rounded, weight: .bold))
                     }
                     .gaugeStyle(.accessoryCircular)
-                    .tint(UsageSeverity(remainingPercent: window.remainingPercent).tint)
+                    .tint(SoftTheme.laneTint(providerID: info.providerID, kind: window.kind))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(compactName(info)).font(.headline)
                         Text(window.kind.title).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
